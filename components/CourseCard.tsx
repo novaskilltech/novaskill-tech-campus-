@@ -1,6 +1,7 @@
 
 import React from 'react';
 import { Course } from '../types';
+import { NovaCourseIcon } from './NovaCourseIcon';
 
 interface CourseCardProps {
   course: Course;
@@ -89,8 +90,8 @@ export const CourseCard: React.FC<CourseCardProps> = ({ course, onClick, isOwned
       }`}
     >
       <div className="flex items-center justify-between mb-6">
-        <div className={`w-14 h-14 rounded-2xl bg-slate-800 flex items-center justify-center text-3xl group-hover:scale-110 transition-transform relative border border-white/5 ${!isOwned ? style.iconBg : 'text-green-400'}`}>
-          {course.icon}
+        <div className={`w-16 h-16 rounded-2xl bg-slate-900/60 flex items-center justify-center group-hover:scale-110 transition-transform relative border border-white/10 ${!isOwned ? style.iconBg : 'text-green-400'}`}>
+          <NovaCourseIcon category={course.category} size={50} />
           {!isOwned && !isFree && (
             <div className={`absolute -top-2 -right-2 text-[10px] font-bold px-2 py-0.5 rounded-full shadow-lg border border-white/20 ${course.category === 'Pack Avantage' ? 'bg-gradient-to-r from-yellow-400 to-orange-500 text-black' : 'bg-slate-700 text-white'}`}>
               PRO
@@ -101,8 +102,8 @@ export const CourseCard: React.FC<CourseCardProps> = ({ course, onClick, isOwned
           <span className={`text-[10px] font-bold uppercase tracking-widest px-3 py-1 rounded-full border ${style.badge}`}>
             {course.difficulty}
           </span>
-          <span className={`text-sm font-bold ${isOwned ? 'text-green-400' : 'text-white'}`}>
-            {isOwned ? 'Débloqué' : (isFree ? 'Gratuit' : `${course.price}€`)}
+          <span className={`text-sm font-bold ${isOwned ? 'text-green-500' : 'text-[var(--text)]'}`}>
+            {course.externalUrl ? (isFree ? 'Gratuit ↗' : `${course.price}€ ↗`) : (isOwned ? 'Débloqué' : (isFree ? 'Gratuit' : `${course.price}€`))}
           </span>
         </div>
       </div>
@@ -117,8 +118,8 @@ export const CourseCard: React.FC<CourseCardProps> = ({ course, onClick, isOwned
 
       <div className="flex items-center justify-between border-t border-white/5 pt-4 mt-auto">
         <div className="flex items-center gap-2">
-          <div className="w-6 h-6 rounded-full bg-slate-800 text-[10px] flex items-center justify-center text-slate-400">
-            🤖
+          <div className="w-7 h-7 rounded-full bg-slate-900/70 border border-white/10 flex items-center justify-center overflow-hidden">
+            <NovaCourseIcon category={course.category} size={22} />
           </div>
           <span className="text-xs font-medium text-slate-500">{course.expertName}</span>
         </div>

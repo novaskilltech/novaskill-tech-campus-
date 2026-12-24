@@ -2,6 +2,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Course, ChatMessage } from '../types';
 import { getAIResponse, generateSpeech } from '../services/geminiService';
+import { NovaCourseIcon } from './NovaCourseIcon';
 
 interface LearningInterfaceProps {
   course: Course;
@@ -24,7 +25,7 @@ async function decodeAudioData(
   sampleRate: number,
   numChannels: number,
 ): Promise<AudioBuffer> {
-  const dataInt16 = new Int16Array(data.buffer);
+  const dataInt16 = new Int16Array(data.buffer, data.byteOffset, Math.floor(data.byteLength / 2));
   const frameCount = dataInt16.length / numChannels;
   const buffer = ctx.createBuffer(numChannels, frameCount, sampleRate);
 
@@ -44,18 +45,25 @@ export const LearningInterface: React.FC<LearningInterfaceProps> = ({ course, on
   const [isVoiceLoading, setIsVoiceLoading] = useState(false);
   const [playingIndex, setPlayingIndex] = useState<number | null>(null);
   const [autoPlay, setAutoPlay] = useState(true);
+  const [voiceError, setVoiceError] = useState<string | null>(null);
   
   const scrollRef = useRef<HTMLDivElement>(null);
   const audioContextRef = useRef<AudioContext | null>(null);
   const currentSourceRef = useRef<AudioBufferSourceNode | null>(null);
+  const currentAudioElRef = useRef<HTMLAudioElement | null>(null);
 
   useEffect(() => {
     const welcome = `Bonjour ! Je suis ${course.expertName}. Ravi de vous accompagner pour cette session sur "${course.title}". C'est une formation conçue pour être pratique et interactive. Êtes-vous prêt à commencer par une petite introduction ?`;
     setMessages([{ role: 'model', content: welcome }]);
     
     return () => {
+      if (currentAudioElRef.current) {
+        currentAudioElRef.current.pause();
+        currentAudioElRef.current = null;
+      }
       if (audioContextRef.current) {
-        audioContextRef.current.close();
+        audioContextRef.current.close().catch(() => {});
+        audioContextRef.current = null;
       }
     };
   }, [course]);
@@ -77,6 +85,11 @@ export const LearningInterface: React.FC<LearningInterfaceProps> = ({ course, on
   }, [messages, isLoading, isVoiceLoading]);
 
   const stopAudio = () => {
+    if (currentAudioElRef.current) {
+      currentAudioElRef.current.pause();
+      currentAudioElRef.current.currentTime = 0;
+      currentAudioElRef.current = null;
+    }
     if (currentSourceRef.current) {
       try {
         currentSourceRef.current.stop();
@@ -93,21 +106,42 @@ export const LearningInterface: React.FC<LearningInterfaceProps> = ({ course, on
     }
 
     stopAudio();
+    setVoiceError(null);
     setIsVoiceLoading(true);
     
     try {
+      const { data: base64Audio, mimeType } = await generateSpeech(text);
+      const isRawPcm = /^audio\/(l16|pcm)/i.test(mimeType);
+
+      if (!isRawPcm) {
+        const audio = new Audio(`data:${mimeType};base64,${base64Audio}`);
+        currentAudioElRef.current = audio;
+        audio.onended = () => {
+          currentAudioElRef.current = null;
+          setPlayingIndex(null);
+        };
+        audio.onerror = () => {
+          currentAudioElRef.current = null;
+          setPlayingIndex(null);
+          setVoiceError("Impossible de lire l'audio généré.");
+        };
+        setIsVoiceLoading(false);
+        setPlayingIndex(index);
+        try {
+          await audio.play();
+        } catch {
+          setPlayingIndex(null);
+          setVoiceError("Autoplay bloqué par le navigateur — cliquez sur 🔈 pour écouter.");
+        }
+        return;
+      }
+
+      // Fallback PCM16 brut (ex. audio/L16;codec=pcm;rate=24000)
       if (!audioContextRef.current) {
         audioContextRef.current = new (window.AudioContext || (window as any).webkitAudioContext)({ sampleRate: 24000 });
       }
-      
-      if (audioContextRef.current.state === 'suspended') {
-        await audioContextRef.current.resume();
-      }
-
-      const base64Audio = await generateSpeech(text);
       const audioData = decodeBase64(base64Audio);
       const audioBuffer = await decodeAudioData(audioData, audioContextRef.current, 24000, 1);
-      
       const source = audioContextRef.current.createBufferSource();
       source.buffer = audioBuffer;
       source.connect(audioContextRef.current.destination);
@@ -121,10 +155,15 @@ export const LearningInterface: React.FC<LearningInterfaceProps> = ({ course, on
       
       currentSourceRef.current = source;
       source.start();
-    } catch (error) {
+    } catch (error: any) {
       console.error("Playback error:", error);
       setIsVoiceLoading(false);
       setPlayingIndex(null);
+      if (error?.code === 'RATE_LIMIT') {
+        setVoiceError("Quota audio gratuit Gemini atteint (429). Patientez ~1 minute puis cliquez sur 🔈, ou activez la facturation sur Google AI Studio.");
+      } else {
+        setVoiceError("La génération vocale a échoué. Cliquez sur 🔈 pour réessayer.");
+      }
     }
   };
 
@@ -148,12 +187,15 @@ export const LearningInterface: React.FC<LearningInterfaceProps> = ({ course, on
   };
 
   return (
-    <div className="fixed inset-0 z-[60] bg-[#0a0f1a] flex flex-col">
-      <header className="glass-card px-6 py-4 flex items-center justify-between border-b border-white/10">
-        <div className="flex items-center gap-4">
+    <div className="fixed inset-0 z-[60] bg-[var(--bg)] flex flex-col">
+      <header className="glass-card px-6 py-4 flex items-center justify-between border-b border-[var(--border)]">
+        <div className="flex items-center gap-3">
           <button onClick={onExit} className="w-10 h-10 rounded-full bg-slate-800 flex items-center justify-center hover:bg-slate-700 transition-colors text-white font-bold">✕</button>
+          <div className="w-10 h-10 rounded-xl bg-slate-900/70 border border-white/10 flex items-center justify-center shrink-0">
+            <NovaCourseIcon category={course.category} size={32} />
+          </div>
           <div className="hidden sm:block">
-            <h2 className="text-sm font-bold text-white">{course.title}</h2>
+            <h2 className="text-sm font-bold text-[var(--text)]">{course.title}</h2>
             <div className="flex items-center gap-2">
               <span className={`w-1.5 h-1.5 rounded-full ${playingIndex !== null ? 'bg-green-500 animate-ping' : 'bg-blue-500'}`}></span>
               <span className="text-[10px] uppercase font-bold text-slate-500">
@@ -185,7 +227,9 @@ export const LearningInterface: React.FC<LearningInterfaceProps> = ({ course, on
               {msg.role === 'model' && (
                 <button 
                   onClick={() => speakMessage(msg.content, idx)}
-                  className={`absolute -right-14 top-2 w-10 h-10 rounded-full bg-slate-800 border border-white/10 flex items-center justify-center transition-all ${playingIndex === idx ? 'text-blue-400 scale-125 shadow-lg shadow-blue-500/30' : 'text-slate-500 opacity-0 group-hover:opacity-100 hover:text-blue-300'}`}
+                  aria-label={playingIndex === idx ? 'Arrêter la lecture' : 'Écouter ce message'}
+                  title={playingIndex === idx ? 'Arrêter' : 'Écouter'}
+                  className={`absolute -right-14 top-2 w-10 h-10 rounded-full bg-slate-800 border border-white/10 flex items-center justify-center transition-all ${playingIndex === idx ? 'text-blue-400 scale-125 shadow-lg shadow-blue-500/30' : 'text-slate-300 opacity-90 hover:opacity-100 hover:text-blue-300'}`}
                 >
                   {playingIndex === idx ? (
                     <span className="flex gap-0.5">
@@ -216,6 +260,13 @@ export const LearningInterface: React.FC<LearningInterfaceProps> = ({ course, on
               <span className="text-[10px] font-bold text-slate-500 uppercase tracking-[0.2em]">
                 {isLoading ? 'Votre mentor réfléchit...' : 'Génération de la voix...'}
               </span>
+            </div>
+          </div>
+        )}
+        {voiceError && (
+          <div className="flex justify-center">
+            <div className="bg-amber-500/10 border border-amber-500/30 text-amber-300 text-xs px-4 py-2 rounded-xl">
+              {voiceError}
             </div>
           </div>
         )}

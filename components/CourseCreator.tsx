@@ -41,19 +41,33 @@ export const CourseCreator: React.FC<CourseCreatorProps> = ({ onSave, onCancel, 
     setIsReading(true);
     try {
       const reader = new FileReader();
-      reader.onload = async (event) => {
-        const typedarray = new Uint8Array(event.target?.result as ArrayBuffer);
-        // @ts-ignore
-        const pdf = await window.pdfjsLib.getDocument(typedarray).promise;
-        let fullText = '';
-        for (let i = 1; i <= pdf.numPages; i++) {
-          const page = await pdf.getPage(i);
-          const textContent = await page.getTextContent();
-          const pageText = textContent.items.map((item: any) => item.str).join(' ');
-          fullText += pageText + '\n';
-        }
-        setFormData(prev => ({ ...prev, knowledgeBase: prev.knowledgeBase + '\n' + fullText }));
+      reader.onerror = () => {
+        console.error("FileReader Error:", reader.error);
         setIsReading(false);
+        alert("Erreur lors de la lecture du PDF.");
+      };
+      reader.onload = async (event) => {
+        try {
+          const pdfjsLib = (window as any).pdfjsLib;
+          if (!pdfjsLib) {
+            throw new Error("pdf.js non chargé");
+          }
+          const typedarray = new Uint8Array(event.target?.result as ArrayBuffer);
+          const pdf = await pdfjsLib.getDocument(typedarray).promise;
+          let fullText = '';
+          for (let i = 1; i <= pdf.numPages; i++) {
+            const page = await pdf.getPage(i);
+            const textContent = await page.getTextContent();
+            const pageText = textContent.items.map((item: any) => item.str).join(' ');
+            fullText += pageText + '\n';
+          }
+          setFormData(prev => ({ ...prev, knowledgeBase: prev.knowledgeBase + '\n' + fullText }));
+        } catch (error) {
+          console.error("PDF Read Error:", error);
+          alert("Erreur lors de la lecture du PDF.");
+        } finally {
+          setIsReading(false);
+        }
       };
       reader.readAsArrayBuffer(file);
     } catch (error) {
@@ -99,7 +113,7 @@ export const CourseCreator: React.FC<CourseCreatorProps> = ({ onSave, onCancel, 
           <div className="space-y-4">
             <div>
               <label className="block text-xs font-bold uppercase text-slate-500 mb-2">Prix (€)</label>
-              <input type="number" step="0.01" className="w-full bg-slate-800/30 border border-slate-700 rounded-xl px-4 py-3 text-sm focus:border-blue-500 outline-none text-white" value={formData.price} onChange={e => setFormData({...formData, price: parseFloat(e.target.value)})} />
+              <input type="number" step="0.01" min="0" className="w-full bg-slate-800/30 border border-slate-700 rounded-xl px-4 py-3 text-sm focus:border-blue-500 outline-none text-white" value={formData.price} onChange={e => { const val = parseFloat(e.target.value); setFormData({...formData, price: Number.isNaN(val) ? 0 : Math.max(0, val)}); }} />
             </div>
             <div>
               <label className="block text-xs font-bold uppercase text-slate-500 mb-2">Ajouter du contenu PDF</label>

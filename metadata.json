@@ -1,9 +1,6 @@
 {
   "name": "NovaSkill Tech Campus",
   "description": "Plateforme de formation interactive de pointe utilisant l'IA pour former les talents de demain au monde numérique.",
-  "requestFramePermissions": [
-    "camera",
-    "microphone"
-  ],
+  "requestFramePermissions": [],
   "majorCapabilities": []
 }

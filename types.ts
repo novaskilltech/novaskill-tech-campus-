@@ -15,6 +15,8 @@ export interface Course {
   knowledgeBase?: string;
   price?: number;
   isFeatured?: boolean;
+  externalUrl?: string;
+  stripeUrl?: string;
 }
 
 export interface ChatMessage {

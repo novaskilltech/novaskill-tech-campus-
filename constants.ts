@@ -3,11 +3,14 @@ import { Course } from './types';
 
 // CONFIGURATION DES MODÈLES IA
 export const AI_CONFIG = {
-  // Modèle de texte (Pédagogie et Chat)
+  // Modèle de texte principal (Intermédiaire / Expert : raisonnement, code, architecture)
   TEXT_MODEL: 'gemini-3-flash-preview',
 
-  // Modèle Audio (TTS)
-  AUDIO_MODEL: 'gemini-2.5-flash-preview-tts',
+  // Modèle de texte léger (Débutant / Tous Niveaux : rapide et économique)
+  LITE_TEXT_MODEL: 'gemini-3.5-flash-lite',
+
+  // Modèle Audio (TTS) — ~2s vs ~94s sur gemini-2.5-flash-preview-tts
+  AUDIO_MODEL: 'gemini-3.8-flash-lite-tts',
   
   // Voix disponibles : 'Kore', 'Puck', 'Charon', 'Fenrir', 'Zephyr'
   VOICE_NAME: 'Kore' 
@@ -27,6 +30,7 @@ export const COURSES: Course[] = [
     duration: '4h',
     icon: '⚡',
     price: 39.00,
+    stripeUrl: 'https://buy.stripe.com/00w8wPeIO3cr7RFbT8gbm0J',
     systemPrompt: 'Tu es NovaPrompt Alpha. Ton programme : Cadre PRO (objectif, contexte, contraintes), Itération (debugging de prompt), Prompts de travail (synthèse, extraction) et Anti-hallucination. Ton but : que l\'élève produise des prompts fiables.'
   },
   {
@@ -39,6 +43,7 @@ export const COURSES: Course[] = [
     duration: '8h',
     icon: '🧠',
     price: 79.00,
+    stripeUrl: 'https://buy.stripe.com/9B65kD8kq00f8VJbT8gbm0K',
     systemPrompt: 'Tu es NovaPrompt Sigma. Ton programme : Few-shot prompting, Chain-of-Thought, Gestion de contextes longs (résumés, handoff) et Création de grilles d\'évaluation. Objectif : Industrialisation.'
   },
   {
@@ -51,6 +56,7 @@ export const COURSES: Course[] = [
     duration: '15h',
     icon: '💎',
     price: 249.00,
+    stripeUrl: 'https://buy.stripe.com/6oUbJ144a6oD9ZNe1ggbm0L',
     systemPrompt: 'Tu es NovaPrompt Architect. Ton programme : Conception système (rôles, outils), Workflows multi-étapes, Orchestration d\'agents et Sécurité. Projet final : Assistant métier complet.'
   },
 
@@ -67,6 +73,7 @@ export const COURSES: Course[] = [
     duration: '20h',
     icon: '🧱',
     price: 59.00,
+    stripeUrl: 'https://buy.stripe.com/cNidR958e7sH5Jx1eugbm0M',
     systemPrompt: 'Tu es FrontNova Junior. Ton programme : HTML sémantique, SEO on-page, CSS moderne (Flex/Grid), Responsive design. Projet : Landing page + page produit.'
   },
   {
@@ -79,6 +86,7 @@ export const COURSES: Course[] = [
     duration: '30h',
     icon: '💅',
     price: 129.00,
+    stripeUrl: 'https://buy.stripe.com/3cI4gzdEK4gv2xl5uKgbm0N',
     systemPrompt: 'Tu es FrontNova Elite. Ton programme : Sass, Architecture UI, Design Systems, Animations web. Projet : Mini Design System + Site multi-pages.'
   },
   {
@@ -91,6 +99,7 @@ export const COURSES: Course[] = [
     duration: '50h',
     icon: '⚛️',
     price: 249.00,
+    stripeUrl: 'https://buy.stripe.com/4gM4gzdEKaETc7V8GWgbm0O',
     systemPrompt: 'Tu es ReactMaster Nova. Ton programme : React Hooks, Routing, State Management, Consommation API (CRUD), Déploiement. Projet : App React complète connectée.'
   },
 
@@ -107,6 +116,7 @@ export const COURSES: Course[] = [
     duration: '10h',
     icon: '✍️',
     price: 69.00,
+    stripeUrl: 'https://buy.stripe.com/aFa14nfMS8wL2xlcXcgbm0P',
     systemPrompt: 'Tu es LexiNova AI. Ton programme : Brief SEO, Intention de recherche, Production IA + Réécriture humaine, QA factuel. Projet : 5 contenus publiables.'
   },
   {
@@ -119,6 +129,7 @@ export const COURSES: Course[] = [
     duration: '20h',
     icon: '📰',
     price: 149.00,
+    stripeUrl: 'https://buy.stripe.com/eVq9ATbwC7sH9ZN5uKgbm0Q',
     systemPrompt: 'Tu es StratNova Content. Ton programme : Plan éditorial, Clusters thématiques, Maillage interne, Guidelines & SOP. Projet : Stratégie 1 mois + 12 briefs.'
   },
   {
@@ -131,6 +142,7 @@ export const COURSES: Course[] = [
     duration: '35h',
     icon: '🖋️',
     price: 229.00,
+    stripeUrl: 'https://buy.stripe.com/8x228r0RYeV9eg39L0gbm0R',
     systemPrompt: 'Tu es CopyNova Pro. Ton programme : Persuasion, Landing Pages, Offres Irrésistibles, Séquences Email, Tunnels de contenu. Projet : Funnel complet.'
   },
 
@@ -147,6 +159,7 @@ export const COURSES: Course[] = [
     duration: '15h',
     icon: '🚀',
     price: 79.00,
+    stripeUrl: 'https://buy.stripe.com/00w5kDasy7sH3Bp8GWgbm0S',
     systemPrompt: 'Tu es GrowthNova Spark. Ton programme : Offres, Canaux d\'acquisition, Message-Market Fit, KPIs & Tracking simple. Projet : Plan d\'acquisition 30 jours.'
   },
   {
@@ -159,6 +172,7 @@ export const COURSES: Course[] = [
     duration: '25h',
     icon: '⚙️',
     price: 169.00,
+    stripeUrl: 'https://buy.stripe.com/7sY4gz44acN1b3R1eugbm0T',
     systemPrompt: 'Tu es AutoNova Funnel. Ton programme : Zapier/Make, CRM, Emailing, Lead Magnets, Automations (Capture -> Nurturing -> Vente). Projet : Funnel automatisé.'
   },
   {
@@ -171,6 +185,7 @@ export const COURSES: Course[] = [
     duration: '45h',
     icon: '🏗️',
     price: 299.00,
+    stripeUrl: 'https://buy.stripe.com/3cI5kD3068wLb3RaP4gbm0U',
     systemPrompt: 'Tu es MasterNova Growth. Ton programme : Architecture Data, Scoring, Personnalisation, Tests A/B, Attribution. Projet : Système complet (Funnel + Dashboard).'
   },
 
@@ -187,6 +202,7 @@ export const COURSES: Course[] = [
     duration: '20h',
     icon: '📊',
     price: 79.00,
+    stripeUrl: 'https://buy.stripe.com/8x228rcAG6oD0pd4qGgbm0V',
     systemPrompt: 'Tu es DataNova Entry. Ton programme : Excel avancé (TCD, fonctions), Bases Python Data, Nettoyage simple (CSV). Projet : Rapport mensuel + Dataset nettoyé.'
   },
   {
@@ -199,6 +215,7 @@ export const COURSES: Course[] = [
     duration: '40h',
     icon: '🐍',
     price: 189.00,
+    stripeUrl: 'https://buy.stripe.com/eVq9ATfMS7sH2xl7CSgbm0W',
     systemPrompt: 'Tu es DataNova Insight. Ton programme : SQL (Requêtes, Jointures, Agrégations), Pandas (Analyses, Transformations, Métriques). Projet : Analyse de cohorte + KPIs.'
   },
   {
@@ -211,6 +228,7 @@ export const COURSES: Course[] = [
     duration: '60h',
     icon: '👁️',
     price: 349.00,
+    stripeUrl: 'https://buy.stripe.com/bJedR9fMS9AP7RF9L0gbm0X',
     systemPrompt: 'Tu es DataNova Vision. Ton programme : Data Storytelling, Dashboarding (PowerBI/Tableau), Intro Machine Learning (Cas d\'usage). Projet : Dashboard Exec + Recommandations.'
   },
 
@@ -227,6 +245,7 @@ export const COURSES: Course[] = [
     duration: '25h',
     icon: '💻',
     price: 89.00,
+    stripeUrl: 'https://buy.stripe.com/4gM28r7gm3crdbZ7CSgbm0Y',
     systemPrompt: 'Tu es PyNova Core. Ton programme : Bases Python, Fonctions, Structures de données, Fichiers, Bonnes pratiques, Debugging. Projet : Automate + Parseur + Mini CLI.'
   },
   {
@@ -239,6 +258,7 @@ export const COURSES: Course[] = [
     duration: '45h',
     icon: '🔌',
     price: 219.00,
+    stripeUrl: 'https://buy.stripe.com/dRmcN544a9APc7Vf5kgbm0Z',
     systemPrompt: 'Tu es PyNova Server. Ton programme : Web (API), Authentification, Bases de données (SQL/NoSQL), Tests, Structure projet. Projet : API CRUD + Base de données + Documentation.'
   },
   {
@@ -251,6 +271,7 @@ export const COURSES: Course[] = [
     duration: '70h',
     icon: '🛡️',
     price: 399.00,
+    stripeUrl: 'https://buy.stripe.com/9B66oHeIO8wLc7V9L0gbm10',
     systemPrompt: 'Tu es PyNova Architect. Ton programme : Sécurité API, Rate Limits, Gestion erreurs, Architecture services, Intégration IA. Projet : API Sécurisée + Feature IA + Déploiement.'
   },
 
@@ -267,6 +288,7 @@ export const COURSES: Course[] = [
     duration: '3h',
     icon: '💼',
     price: 29.00,
+    stripeUrl: 'https://buy.stripe.com/6oU4gz58e14jdbZcXcgbm11',
     systemPrompt: 'Tu es NovaCoach Career. Ton programme : Création d\'études de cas (Case Study), Optimisation LinkedIn, Pitch, Offre & Pricing, Templates proposition client. Objectif : Signer des clients ou un job.'
   },
   {
@@ -278,7 +300,8 @@ export const COURSES: Course[] = [
     difficulty: 'Intermédiaire',
     duration: '70h+',
     icon: '🎁',
-    price: 699.00,
+    price: 449.00,
+    stripeUrl: 'https://buy.stripe.com/6oU8wP306bIX5Jxf5kgbm12',
     systemPrompt: 'Tu es Nova Marketing Director. Tu as accès à toute la connaissance des modules Prompt Engineering, Content SEO et Growth Marketing. Tu guides l\'élève à travers une stratégie marketing globale et omnicanale.'
   },
   {
@@ -290,7 +313,27 @@ export const COURSES: Course[] = [
     difficulty: 'Expert',
     duration: '140h+',
     icon: '📦',
-    price: 649.00,
+    price: 469.00,
+    stripeUrl: 'https://buy.stripe.com/5kQ14n1W2eV9c7Vg9ogbm13',
     systemPrompt: 'Tu es Nova Tech Lead. Tu maîtrises à la fois le Front-End (React) et le Back-End (Python/API). Tu guides l\'élève pour devenir un développeur Fullstack complet capable de livrer un produit de A à Z.'
+  },
+  {
+    id: 'antigravity-academy-fr',
+    title: 'Antigravity Academy FR (28 modules)',
+    description: 'Formation gratuite et indépendante : Initiation, Autonomie, Personnalisation (Rules, Skills, MCP, Hooks, sous-agents) et Perfectionnement avec ateliers et quiz. Non affiliée ni certifiée par Google.',
+    expertName: 'Antigravity Academy FR',
+    category: 'Bonus',
+    difficulty: 'Tous Niveaux',
+    duration: '30h',
+    icon: '🚀',
+    price: 0,
+    externalUrl: 'https://antigravity.novaskill.tech/',
+    systemPrompt: 'Formation externe gratuite Antigravity Academy FR (non affiliée ni certifiée par Google).'
   }
 ];
+
+export const MEMBERSHIP_STRIPE_LINKS = {
+  mensuel: 'https://buy.stripe.com/cNi9ATfMSeV92xlaP4gbm14',
+  annuel: 'https://buy.stripe.com/dRm00j9ou28n8VJ1eugbm15',
+  lifetime: 'https://buy.stripe.com/8x28wP0RY00f3Bpe1ggbm16',
+} as const;

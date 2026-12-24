@@ -7,8 +7,9 @@ import { LearningInterface } from './components/LearningInterface';
 import { CourseCreator } from './components/CourseCreator';
 import { Checkout } from './components/Checkout';
 import { AdminDashboard } from './components/AdminDashboard';
+import { NovaMascotWidget } from './components/NovaMascotWidget';
 import { View, Course, UserRole, Theme } from './types';
-import { COURSES as DEFAULT_COURSES } from './constants';
+import { COURSES as DEFAULT_COURSES, MEMBERSHIP_STRIPE_LINKS } from './constants';
 
 const App: React.FC = () => {
   const [role, setRole] = useState<UserRole>('client');
@@ -19,23 +20,57 @@ const App: React.FC = () => {
   const [allCourses, setAllCourses] = useState<Course[]>(DEFAULT_COURSES);
   const [purchasedCourseIds, setPurchasedCourseIds] = useState<string[]>([]);
   const [isUnlimited, setIsUnlimited] = useState(false);
+  const [paymentNotice, setPaymentNotice] = useState<string | null>(null);
 
   useEffect(() => {
     document.body.className = `theme-${theme}`;
   }, [theme]);
 
   useEffect(() => {
-    const savedCourses = localStorage.getItem('novaskill_custom_courses');
-    if (savedCourses) {
-      const custom = JSON.parse(savedCourses);
-      const customIds = custom.map((c: Course) => c.id);
-      const filteredDefaults = DEFAULT_COURSES.filter(c => !customIds.includes(c.id));
-      setAllCourses([...filteredDefaults, ...custom]);
+    window.scrollTo({ top: 0, behavior: 'auto' });
+  }, [view]);
+
+  useEffect(() => {
+    try {
+      const savedCourses = localStorage.getItem('novaskill_custom_courses');
+      if (savedCourses) {
+        const custom = JSON.parse(savedCourses);
+        if (Array.isArray(custom)) {
+          const customIds = custom.map((c: Course) => c.id);
+          const filteredDefaults = DEFAULT_COURSES.filter(c => !customIds.includes(c.id));
+          setAllCourses([...filteredDefaults, ...custom]);
+        }
+      }
+      const savedPurchases = localStorage.getItem('novaskill_purchases');
+      if (savedPurchases) {
+        const parsedPurchases = JSON.parse(savedPurchases);
+        if (Array.isArray(parsedPurchases)) setPurchasedCourseIds(parsedPurchases);
+      }
+      const sub = localStorage.getItem('novaskill_unlimited');
+      if (sub) setIsUnlimited(true);
+
+      // Retour Stripe Checkout (?paid=<course_id|unlimited>)
+      const params = new URLSearchParams(window.location.search);
+      const paid = params.get('paid');
+      if (paid) {
+        if (paid === 'unlimited') {
+          setIsUnlimited(true);
+          localStorage.setItem('novaskill_unlimited', 'true');
+          setPaymentNotice('Merci ! Votre abonnement NovaSkill Membership est activé sur cet appareil.');
+          setView(View.MyLearning);
+        } else {
+          const prev = JSON.parse(localStorage.getItem('novaskill_purchases') || '[]');
+          const next = Array.from(new Set([...(Array.isArray(prev) ? prev : []), paid]));
+          setPurchasedCourseIds(next);
+          localStorage.setItem('novaskill_purchases', JSON.stringify(next));
+          setPaymentNotice('Merci ! Votre formation est débloquée sur cet appareil.');
+          setView(View.MyLearning);
+        }
+        window.history.replaceState({}, document.title, window.location.pathname);
+      }
+    } catch (error) {
+      console.error("Erreur de lecture localStorage:", error);
     }
-    const savedPurchases = localStorage.getItem('novaskill_purchases');
-    if (savedPurchases) setPurchasedCourseIds(JSON.parse(savedPurchases));
-    const sub = localStorage.getItem('novaskill_unlimited');
-    if (sub) setIsUnlimited(true);
   }, []);
 
   const isCourseOwned = (course: Course) => {
@@ -44,8 +79,18 @@ const App: React.FC = () => {
     return purchasedCourseIds.includes(course.id);
   };
 
+  const openCourse = (course: Course) => {
+    if (course.externalUrl && course.externalUrl.startsWith('https://')) {
+      window.open(course.externalUrl, '_blank', 'noopener,noreferrer');
+      return;
+    }
+    setSelectedCourse(course);
+    setView(isCourseOwned(course) ? View.Learning : View.Checkout);
+  };
+
   const handleUpdatePrice = (id: string, newPrice: number) => {
-    const updated = allCourses.map(c => c.id === id ? { ...c, price: newPrice } : c);
+    const safePrice = Number.isNaN(newPrice) ? 0 : Math.max(0, newPrice);
+    const updated = allCourses.map(c => c.id === id ? { ...c, price: safePrice } : c);
     setAllCourses(updated);
     saveCustomCourses(updated);
   };
@@ -108,6 +153,7 @@ const App: React.FC = () => {
         return (
           <>
             <Hero 
+              theme={theme}
               onStart={() => setView(View.Catalog)} 
               onFeatured={() => {
                 const promptCourse = allCourses.find(c => c.id === 'prompt-1');
@@ -123,7 +169,7 @@ const App: React.FC = () => {
                     course={course} 
                     isOwned={isCourseOwned(course)} 
                     accentColor={getCategoryColor(course.category)}
-                    onClick={() => { setSelectedCourse(course); setView(isCourseOwned(course) ? View.Learning : View.Checkout); }} 
+                    onClick={() => openCourse(course)} 
                   />
                 ))}
               </div>
@@ -138,8 +184,8 @@ const App: React.FC = () => {
               <h1 className="text-4xl font-bold">Gestion du Campus</h1>
               <button onClick={() => { setEditingCourse(null); setView(View.CreateCourse); }} className="px-6 py-3 rounded-xl nova-gradient-bg font-bold shadow-lg shadow-blue-500/20">+ Nouveau Cours</button>
             </div>
-            <div className="glass-card rounded-3xl overflow-hidden border-white/10 shadow-xl">
-              <table className="w-full text-left">
+            <div className="glass-card rounded-3xl overflow-x-auto border-white/10 shadow-xl">
+              <table className="w-full min-w-[560px] text-left">
                 <thead className="bg-white/5">
                   <tr>
                     <th className="px-6 py-4 text-xs font-bold uppercase text-slate-500">Formation</th>
@@ -258,7 +304,7 @@ const App: React.FC = () => {
                           course={course} 
                           isOwned={isCourseOwned(course)} 
                           accentColor={getCategoryColor(course.category)}
-                          onClick={() => { setSelectedCourse(course); setView(isCourseOwned(course) ? View.Learning : View.Checkout); }} 
+                          onClick={() => openCourse(course)} 
                         />
                       ))}
                     </div>
@@ -270,7 +316,7 @@ const App: React.FC = () => {
         );
 
       case View.AdminDashboard: return <AdminDashboard courses={allCourses} purchasesCount={purchasedCourseIds.length + 150} />;
-      case View.Checkout: return selectedCourse ? <Checkout course={selectedCourse} onSuccess={() => { setPurchasedCourseIds([...purchasedCourseIds, selectedCourse.id]); localStorage.setItem('novaskill_purchases', JSON.stringify([...purchasedCourseIds, selectedCourse.id])); setView(View.Learning); }} onCancel={() => setView(View.Catalog)} /> : null;
+      case View.Checkout: return selectedCourse ? <Checkout course={selectedCourse} onSuccess={() => { const nextPurchases = Array.from(new Set([...purchasedCourseIds, selectedCourse.id])); setPurchasedCourseIds(nextPurchases); localStorage.setItem('novaskill_purchases', JSON.stringify(nextPurchases)); setView(View.Learning); }} onCancel={() => setView(View.Catalog)} /> : null;
       case View.Learning: return selectedCourse ? <LearningInterface course={selectedCourse} onExit={() => setView(role === 'admin' ? View.AdminCourses : View.Catalog)} /> : null;
       case View.MyLearning: return (
         <div className="pt-32 px-6 pb-20 max-w-6xl mx-auto">
@@ -282,7 +328,7 @@ const App: React.FC = () => {
                 course={course} 
                 isOwned={true} 
                 accentColor={getCategoryColor(course.category)}
-                onClick={() => { setSelectedCourse(course); setView(View.Learning); }} 
+                onClick={() => openCourse(course)} 
               />
             ))}
           </div>
@@ -298,51 +344,81 @@ const App: React.FC = () => {
               </p>
             </div>
 
-            <div className="grid md:grid-cols-2 gap-8 mb-20">
-              {/* Pass Annuel */}
+            <div className="grid md:grid-cols-3 gap-6 mb-20">
+              {/* Pass Mensuel */}
               <div className="glass-card p-8 rounded-3xl border-white/10 text-left flex flex-col relative group hover:border-blue-500/30 transition-all">
-                <h3 className="text-2xl font-bold mb-2 text-white">Pass Annuel</h3>
+                <h3 className="text-2xl font-bold mb-2">Pass Mensuel</h3>
                 <div className="mb-6">
-                  <span className="text-4xl font-black text-white">199€</span>
+                  <span className="text-4xl font-black">29€</span>
+                  <span className="text-lg text-slate-500 font-normal">/mois</span>
+                </div>
+                
+                <ul className="space-y-4 mb-8 flex-grow text-sm">
+                  <li className="flex items-start gap-3 text-slate-300">
+                    <span className="text-green-400 font-bold">✓</span>
+                    <span>Accès à <strong>toutes les formations</strong></span>
+                  </li>
+                  <li className="flex items-start gap-3 text-slate-300">
+                    <span className="text-green-400 font-bold">✓</span>
+                    <span>Chat IA illimité + <strong>120 min audio/mois</strong></span>
+                  </li>
+                  <li className="flex items-start gap-3 text-slate-300">
+                    <span className="text-green-400 font-bold">✓</span>
+                    <span>Sans engagement</span>
+                  </li>
+                </ul>
+
+                <a
+                  href={MEMBERSHIP_STRIPE_LINKS.mensuel}
+                  className="w-full py-4 rounded-xl border border-white/20 bg-white/10 hover:bg-white/20 font-bold text-center transition-all"
+                >
+                  Choisir le Mensuel
+                </a>
+              </div>
+
+              {/* Pass Annuel */}
+              <div className="glass-card p-8 rounded-3xl border-blue-500/40 text-left flex flex-col relative overflow-hidden ring-1 ring-blue-500/30">
+                <div className="absolute top-0 right-0 bg-gradient-to-bl from-blue-600 to-blue-400 text-white text-[10px] font-bold px-4 py-1 rounded-bl-xl shadow-lg">
+                  POPULAIRE (-43%)
+                </div>
+                <h3 className="text-2xl font-bold mb-2">Pass Annuel</h3>
+                <div className="mb-6">
+                  <span className="text-4xl font-black">199€</span>
                   <span className="text-lg text-slate-500 font-normal">/an</span>
                 </div>
                 
-                <ul className="space-y-4 mb-8 flex-grow">
+                <ul className="space-y-4 mb-8 flex-grow text-sm">
                   <li className="flex items-start gap-3 text-slate-300">
                     <span className="text-green-400 font-bold">✓</span>
                     <span>Accès immédiat à <strong>toutes les formations</strong></span>
                   </li>
                   <li className="flex items-start gap-3 text-slate-300">
                     <span className="text-green-400 font-bold">✓</span>
-                    <span><strong>Nouveaux cours mensuels</strong> inclus</span>
+                    <span>Chat IA illimité + <strong>150 min audio/mois</strong></span>
                   </li>
                   <li className="flex items-start gap-3 text-slate-300">
                     <span className="text-green-400 font-bold">✓</span>
-                    <span>Templates & Bibliothèques de prompts</span>
+                    <span><strong>Nouveaux cours mensuels</strong> inclus</span>
                   </li>
                 </ul>
 
-                <button 
-                  onClick={() => { setIsUnlimited(true); localStorage.setItem('novaskill_unlimited', 'true'); setView(View.MyLearning); }} 
-                  className="w-full py-4 rounded-xl border border-white/10 bg-white/5 hover:bg-white/10 font-bold text-white transition-all"
+                <a
+                  href={MEMBERSHIP_STRIPE_LINKS.annuel}
+                  className="w-full py-4 rounded-xl nova-gradient-bg font-bold text-white text-center shadow-xl shadow-blue-500/20 hover:scale-[1.02] transition-transform"
                 >
                   Choisir l'Annuel
-                </button>
+                </a>
               </div>
 
               {/* Lifetime PRO */}
-              <div className="glass-card p-8 rounded-3xl border-blue-500/30 text-left flex flex-col relative overflow-hidden ring-1 ring-blue-500/20">
-                <div className="absolute top-0 right-0 bg-gradient-to-bl from-blue-600 to-blue-400 text-white text-[10px] font-bold px-4 py-1 rounded-bl-xl shadow-lg">
-                  OFFRE POPULAIRE
-                </div>
-                
-                <h3 className="text-2xl font-bold mb-2 text-white">Lifetime <span className="nova-gradient-text">PRO</span></h3>
+              <div className="glass-card p-8 rounded-3xl border-orange-500/30 text-left flex flex-col relative overflow-hidden">
+                <h3 className="text-2xl font-bold mb-2">Lifetime <span className="nova-gradient-text">PRO</span></h3>
                 <div className="mb-6">
-                  <span className="text-4xl font-black text-white">699€</span>
+                  <span className="text-4xl font-black">599€</span>
                   <span className="text-lg text-slate-500 font-normal"> unique</span>
                 </div>
 
-                <ul className="space-y-4 mb-8 flex-grow">
+                <ul className="space-y-4 mb-8 flex-grow text-sm">
                   <li className="flex items-start gap-3 text-slate-300">
                     <span className="text-blue-400 font-bold">✓</span>
                     <span>Accès <strong>à vie</strong> au catalogue actuel</span>
@@ -355,18 +431,18 @@ const App: React.FC = () => {
                     <span className="text-blue-400 font-bold">✓</span>
                     <span>Avantage Coaching <strong>-15% à vie</strong></span>
                   </li>
-                  <li className="flex items-start gap-3 text-slate-500 text-sm italic">
+                  <li className="flex items-start gap-3 text-slate-500 text-xs italic">
                     <span className="text-slate-600">•</span>
                     <span>Option "Pass Updates" après 2 ans (49€/an)</span>
                   </li>
                 </ul>
 
-                <button 
-                  onClick={() => { setIsUnlimited(true); localStorage.setItem('novaskill_unlimited', 'true'); setView(View.MyLearning); }} 
-                  className="w-full py-4 rounded-xl nova-gradient-bg font-bold text-white shadow-xl shadow-blue-500/20 hover:scale-[1.02] transition-transform"
+                <a
+                  href={MEMBERSHIP_STRIPE_LINKS.lifetime}
+                  className="w-full py-4 rounded-xl border border-orange-500/40 bg-orange-500/10 hover:bg-orange-500/20 font-bold text-center transition-all"
                 >
                   Devenir Membre à Vie
-                </button>
+                </a>
               </div>
             </div>
 
@@ -413,7 +489,27 @@ const App: React.FC = () => {
       {view !== View.Learning && (
         <Navbar currentView={view} setView={setView} role={role} setRole={setRole} theme={theme} setTheme={setTheme} />
       )}
-      <main>{renderContent()}</main>
+      <main>
+        {paymentNotice && (
+          <div className="fixed top-24 left-1/2 -translate-x-1/2 z-50 bg-green-600/95 text-white px-6 py-3 rounded-2xl shadow-2xl border border-white/20 flex items-center gap-4 text-sm font-bold">
+            <span>✅ {paymentNotice}</span>
+            <button onClick={() => setPaymentNotice(null)} className="opacity-80 hover:opacity-100">✕</button>
+          </div>
+        )}
+        {renderContent()}
+      </main>
+      <NovaMascotWidget
+        currentView={view}
+        theme={theme}
+        onNavigate={(nextView) => setView(nextView)}
+        onStartFeatured={() => {
+          const promptCourse = allCourses.find(c => c.id === 'prompt-1');
+          if (promptCourse) {
+            setSelectedCourse(promptCourse);
+            setView(isCourseOwned(promptCourse) ? View.Learning : View.Checkout);
+          }
+        }}
+      />
     </div>
   );
 };
