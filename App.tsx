@@ -12,6 +12,7 @@ import { View, Course, UserRole, Theme } from './types';
 import { COURSES as DEFAULT_COURSES, MEMBERSHIP_STRIPE_LINKS } from './constants';
 
 const App: React.FC = () => {
+  const isAdminModeAllowed = import.meta.env.DEV;
   const [role, setRole] = useState<UserRole>('client');
   const [theme, setTheme] = useState<Theme>('dark');
   const [view, setView] = useState<View>(View.Home);
@@ -178,6 +179,7 @@ const App: React.FC = () => {
         );
 
       case View.AdminCourses:
+        if (!isAdminModeAllowed) return null;
         return (
           <div className="pt-32 px-6 pb-20 max-w-6xl mx-auto">
             <div className="flex items-center justify-between mb-12">
@@ -246,6 +248,7 @@ const App: React.FC = () => {
         );
 
       case View.CreateCourse:
+        if (!isAdminModeAllowed) return null;
         return <CourseCreator initialCourse={editingCourse} onSave={handleSaveCourse} onCancel={() => setView(View.AdminCourses)} />;
 
       case View.Catalog:
@@ -315,7 +318,9 @@ const App: React.FC = () => {
           </div>
         );
 
-      case View.AdminDashboard: return <AdminDashboard courses={allCourses} purchasesCount={purchasedCourseIds.length + 150} />;
+      case View.AdminDashboard:
+        if (!isAdminModeAllowed) return null;
+        return <AdminDashboard courses={allCourses} purchasesCount={purchasedCourseIds.length + 150} />;
       case View.Checkout: return selectedCourse ? <Checkout course={selectedCourse} onSuccess={() => { const nextPurchases = Array.from(new Set([...purchasedCourseIds, selectedCourse.id])); setPurchasedCourseIds(nextPurchases); localStorage.setItem('novaskill_purchases', JSON.stringify(nextPurchases)); setView(View.Learning); }} onCancel={() => setView(View.Catalog)} /> : null;
       case View.Learning: return selectedCourse ? <LearningInterface course={selectedCourse} onExit={() => setView(role === 'admin' ? View.AdminCourses : View.Catalog)} /> : null;
       case View.MyLearning: return (
@@ -487,7 +492,7 @@ const App: React.FC = () => {
   return (
     <div className="min-h-screen">
       {view !== View.Learning && (
-        <Navbar currentView={view} setView={setView} role={role} setRole={setRole} theme={theme} setTheme={setTheme} />
+        <Navbar currentView={view} setView={setView} role={isAdminModeAllowed ? role : 'client'} setRole={setRole} theme={theme} setTheme={setTheme} showAdminToggle={isAdminModeAllowed} />
       )}
       <main>
         {paymentNotice && (

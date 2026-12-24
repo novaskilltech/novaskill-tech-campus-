@@ -10,10 +10,11 @@ interface NavbarProps {
   setRole: (role: UserRole) => void;
   theme: Theme;
   setTheme: (theme: Theme) => void;
+  showAdminToggle?: boolean;
 }
 
-export const Navbar: React.FC<NavbarProps> = ({ currentView, setView, role, setRole, theme, setTheme }) => {
-  const isAdmin = role === 'admin';
+export const Navbar: React.FC<NavbarProps> = ({ currentView, setView, role, setRole, theme, setTheme, showAdminToggle = false }) => {
+  const isAdmin = showAdminToggle && role === 'admin';
   const [menuOpen, setMenuOpen] = useState(false);
 
   const navigate = (view: View) => {
@@ -62,16 +63,18 @@ export const Navbar: React.FC<NavbarProps> = ({ currentView, setView, role, setR
             )}
           </div>
 
-          <button
-            onClick={() => {
-              const newRole = role === 'admin' ? 'client' : 'admin';
-              setRole(newRole);
-              navigate(newRole === 'admin' ? View.AdminDashboard : View.Home);
-            }}
-            className="text-[10px] font-bold uppercase tracking-widest px-3 py-1.5 rounded-lg border border-[var(--border)] bg-white/10 hover:bg-white/20"
-          >
-            {isAdmin ? 'Élève' : 'Formateur'}
-          </button>
+          {showAdminToggle && (
+            <button
+              onClick={() => {
+                const newRole = role === 'admin' ? 'client' : 'admin';
+                setRole(newRole);
+                navigate(newRole === 'admin' ? View.AdminDashboard : View.Home);
+              }}
+              className="text-[10px] font-bold uppercase tracking-widest px-3 py-1.5 rounded-lg border border-[var(--border)] bg-white/10 hover:bg-white/20"
+            >
+              {isAdmin ? 'Élève' : 'Formateur'}
+            </button>
+          )}
 
           <button
             type="button"
