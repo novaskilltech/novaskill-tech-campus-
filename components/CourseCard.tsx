@@ -102,8 +102,8 @@ export const CourseCard: React.FC<CourseCardProps> = ({ course, onClick, isOwned
           <span className={`text-[10px] font-bold uppercase tracking-widest px-3 py-1 rounded-full border ${style.badge}`}>
             {course.difficulty}
           </span>
-          <span className={`text-sm font-bold ${isOwned ? 'text-green-500' : 'text-[var(--text)]'}`}>
-            {course.externalUrl ? (isFree ? 'Gratuit ↗' : `${course.price}€ ↗`) : (isOwned ? 'Débloqué' : (isFree ? 'Gratuit' : `${course.price}€`))}
+          <span className={`text-sm font-bold ${isFree || isOwned ? 'text-emerald-500' : 'text-[var(--text)]'}`}>
+            {course.externalUrl ? (isFree ? 'Gratuit ↗' : `${course.price}€ ↗`) : (isFree ? 'Gratuit' : (isOwned ? 'Débloqué' : `${course.price}€`))}
           </span>
         </div>
       </div>

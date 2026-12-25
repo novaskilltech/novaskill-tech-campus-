@@ -10,20 +10,46 @@ import { AdminDashboard } from './components/AdminDashboard';
 import { NovaMascotWidget } from './components/NovaMascotWidget';
 import { Footer } from './components/Footer';
 import { InfoPages } from './components/InfoPages';
-import { View, Course, UserRole, Theme } from './types';
-import { COURSES as DEFAULT_COURSES, MEMBERSHIP_STRIPE_LINKS } from './constants';
+import { View, Course, UserRole, Theme, ExperienceMode, CourseProgress } from './types';
+import { COURSES as RAW_DEFAULT_COURSES, MEMBERSHIP_STRIPE_LINKS } from './constants';
+import { COURSE_CURRICULA } from './data/curricula';
+
+const DEFAULT_COURSES: Course[] = RAW_DEFAULT_COURSES.map(c => ({
+  ...c,
+  modules: COURSE_CURRICULA[c.id] || c.modules,
+}));
 
 const App: React.FC = () => {
   const isAdminModeAllowed = import.meta.env.DEV;
   const [role, setRole] = useState<UserRole>('client');
   const [theme, setTheme] = useState<Theme>('dark');
+  const [experienceMode, setExperienceMode] = useState<ExperienceMode>('beginner');
+  const [catalogCategoryFilter, setCatalogCategoryFilter] = useState<string>('ALL');
   const [view, setView] = useState<View>(View.Home);
   const [selectedCourse, setSelectedCourse] = useState<Course | null>(null);
   const [editingCourse, setEditingCourse] = useState<Course | null>(null);
   const [allCourses, setAllCourses] = useState<Course[]>(DEFAULT_COURSES);
   const [purchasedCourseIds, setPurchasedCourseIds] = useState<string[]>([]);
+  const [courseProgress, setCourseProgress] = useState<Record<string, CourseProgress>>({});
   const [isUnlimited, setIsUnlimited] = useState(false);
   const [paymentNotice, setPaymentNotice] = useState<string | null>(null);
+
+  const handleSetExperienceMode = (mode: ExperienceMode) => {
+    setExperienceMode(mode);
+    try {
+      localStorage.setItem('novaskill_mode', mode);
+    } catch {}
+  };
+
+  const handleUpdateProgress = (courseId: string, next: CourseProgress) => {
+    setCourseProgress(prev => {
+      const updated = { ...prev, [courseId]: next };
+      try {
+        localStorage.setItem('novaskill_progress', JSON.stringify(updated));
+      } catch {}
+      return updated;
+    });
+  };
 
   useEffect(() => {
     document.body.className = `theme-${theme}`;
@@ -39,9 +65,24 @@ const App: React.FC = () => {
       if (savedCourses) {
         const custom = JSON.parse(savedCourses);
         if (Array.isArray(custom)) {
-          const customIds = custom.map((c: Course) => c.id);
+          const customHydrated = custom.map((c: Course) => ({
+            ...c,
+            modules: c.modules || COURSE_CURRICULA[c.id],
+          }));
+          const customIds = customHydrated.map((c: Course) => c.id);
           const filteredDefaults = DEFAULT_COURSES.filter(c => !customIds.includes(c.id));
-          setAllCourses([...filteredDefaults, ...custom]);
+          setAllCourses([...filteredDefaults, ...customHydrated]);
+        }
+      }
+      const savedMode = localStorage.getItem('novaskill_mode');
+      if (savedMode === 'beginner' || savedMode === 'pro') {
+        setExperienceMode(savedMode);
+      }
+      const savedProgress = localStorage.getItem('novaskill_progress');
+      if (savedProgress) {
+        const parsedProgress = JSON.parse(savedProgress);
+        if (parsedProgress && typeof parsedProgress === 'object') {
+          setCourseProgress(parsedProgress);
         }
       }
       const savedPurchases = localStorage.getItem('novaskill_purchases');
@@ -123,8 +164,12 @@ const App: React.FC = () => {
     localStorage.removeItem('novaskill_custom_courses');
     localStorage.removeItem('novaskill_purchases');
     localStorage.removeItem('novaskill_unlimited');
+    localStorage.removeItem('novaskill_mode');
+    localStorage.removeItem('novaskill_progress');
     setAllCourses(DEFAULT_COURSES);
     setPurchasedCourseIds([]);
+    setCourseProgress({});
+    setExperienceMode('beginner');
     setIsUnlimited(false);
   };
 
@@ -228,10 +273,80 @@ const App: React.FC = () => {
               </section>
             )}
 
+            {/* Sélecteur Dual-Interface : Débutant vs Pro */}
+            <section className="px-6 pb-14 max-w-6xl mx-auto">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <button
+                  type="button"
+                  onClick={() => handleSetExperienceMode('beginner')}
+                  className={`text-left glass-card rounded-2xl p-6 border transition-all ${
+                    experienceMode === 'beginner'
+                      ? 'border-emerald-500 ring-2 ring-emerald-500/30 shadow-lg shadow-emerald-500/10'
+                      : 'border-white/10 opacity-80 hover:opacity-100'
+                  }`}
+                >
+                  <div className="flex items-center justify-between mb-2">
+                    <span className="text-xs font-black uppercase tracking-widest text-emerald-500">🌱 Interface Débutant</span>
+                    {experienceMode === 'beginner' && (
+                      <span className="text-[10px] font-black px-2.5 py-0.5 rounded-full bg-emerald-500 text-slate-950">ACTIF</span>
+                    )}
+                  </div>
+                  <h3 className="text-lg font-bold mb-1">Apprendre pas à pas (Niveaux 1 à 0 €)</h3>
+                  <p className="text-xs text-slate-400 leading-relaxed">
+                    Explications simples sans jargon, analogies concrètes, ateliers guidés, mini-quiz et tous les Niveaux 1 gratuits.
+                  </p>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => handleSetExperienceMode('pro')}
+                  className={`text-left glass-card rounded-2xl p-6 border transition-all ${
+                    experienceMode === 'pro'
+                      ? 'border-blue-500 ring-2 ring-blue-500/30 shadow-lg shadow-blue-500/10'
+                      : 'border-white/10 opacity-80 hover:opacity-100'
+                  }`}
+                >
+                  <div className="flex items-center justify-between mb-2">
+                    <span className="text-xs font-black uppercase tracking-widest text-blue-400">⚡ Interface Pro</span>
+                    {experienceMode === 'pro' && (
+                      <span className="text-[10px] font-black px-2.5 py-0.5 rounded-full bg-blue-600 text-white">ACTIF</span>
+                    )}
+                  </div>
+                  <h3 className="text-lg font-bold mb-1">Mode accéléré & livrables prod (N2 / N3 / Packs)</h3>
+                  <p className="text-xs text-slate-400 leading-relaxed">
+                    Split-screen productivité, checklists prod, pièges critiques, templates copiables et mentor IA direct.
+                  </p>
+                </button>
+              </div>
+            </section>
+
             <div className="px-6 pb-20 max-w-6xl mx-auto">
-              <h2 className="text-2xl font-bold mb-10">Formations à la Une</h2>
+              <div className="flex flex-wrap items-center justify-between gap-4 mb-10">
+                <div>
+                  <h2 className="text-2xl font-bold">
+                    {experienceMode === 'beginner'
+                      ? 'Démarrez gratuitement — Niveaux 1 (0 €)'
+                      : 'Parcours Pro — Opérationnel & Architecture'}
+                  </h2>
+                  <p className="text-sm text-slate-400 mt-1">
+                    {experienceMode === 'beginner'
+                      ? 'Tous les Niveaux 1 de chaque filière sont accessibles gratuitement pour pratiquer tout de suite.'
+                      : 'Sélection orientée livrables métier, industrialisation et compétences avancées (N2 & N3).'}
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setView(View.Catalog)}
+                  className="text-xs font-bold text-blue-400 hover:underline"
+                >
+                  Explorer tout le catalogue →
+                </button>
+              </div>
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                {allCourses.slice(0, 3).map(course => (
+                {(experienceMode === 'beginner'
+                  ? allCourses.filter(c => (!c.price || c.price === 0) && !c.externalUrl).slice(0, 6)
+                  : allCourses.filter(c => c.difficulty === 'Intermédiaire' || c.difficulty === 'Expert').slice(0, 6)
+                ).map(course => (
                   <CourseCard
                     key={course.id}
                     course={course}
@@ -343,18 +458,83 @@ const App: React.FC = () => {
         // Ajouter les catégories custom à la fin si elles existent
         const allCategoryKeys = Array.from(new Set([...orderedCategories, ...Object.keys(coursesByCategory)]));
 
+        const freeEntryCourses = allCourses.filter(c => !c.price || c.price === 0);
+        const visibleCategoryKeys = experienceMode === 'pro' && catalogCategoryFilter !== 'ALL'
+          ? allCategoryKeys.filter(k => k === catalogCategoryFilter)
+          : allCategoryKeys;
+
         return (
           <div className="pt-32 px-6 pb-20 max-w-7xl mx-auto">
-             <div className="flex items-center justify-between mb-16">
+             <div className="flex flex-wrap items-center justify-between gap-4 mb-10">
                 <div>
-                  <h1 className="text-4xl md:text-5xl font-black mb-4">Catalogue <span className="nova-gradient-text">NovaSkill</span></h1>
-                  <p className="text-slate-400 text-lg">Explorez nos filières d'excellence et maîtrisez les compétences du futur.</p>
+                  <span className={`inline-block text-[10px] font-black uppercase tracking-widest px-3 py-1 rounded-full mb-3 ${
+                    experienceMode === 'beginner'
+                      ? 'bg-emerald-500/15 text-emerald-500 border border-emerald-500/30'
+                      : 'bg-blue-500/15 text-blue-400 border border-blue-500/30'
+                  }`}>
+                    {experienceMode === 'beginner' ? '🌱 Catalogue Mode Débutant' : '⚡ Catalogue Mode Pro'}
+                  </span>
+                  <h1 className="text-4xl md:text-5xl font-black mb-3">Catalogue <span className="nova-gradient-text">NovaSkill</span></h1>
+                  <p className="text-slate-400 text-lg">
+                    {experienceMode === 'beginner'
+                      ? 'Tous les Niveaux 1 sont 100 % gratuits pour débuter sans barrière.'
+                      : 'Filtrez par filière et accédez directement aux modules opérationnels N2, N3 et Packs.'}
+                  </p>
                 </div>
                 {isUnlimited && <span className="hidden md:inline-block bg-orange-500/20 text-orange-400 text-xs font-bold px-4 py-2 rounded-full border border-orange-500/30 shadow-lg animate-pulse">Membre UNLIMITED 💎</span>}
              </div>
 
+            {experienceMode === 'beginner' && freeEntryCourses.length > 0 && (
+              <div className="mb-16">
+                <div className="flex items-center gap-4 mb-6">
+                  <div className="h-8 w-1.5 rounded-full bg-emerald-500"></div>
+                  <h2 className="text-2xl md:text-3xl font-bold tracking-tight text-emerald-500">
+                    Accès Gratuit — Niveaux 1 & Découverte (0 €)
+                  </h2>
+                  <div className="h-px flex-grow bg-gradient-to-r from-emerald-500/30 to-transparent"></div>
+                </div>
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                  {freeEntryCourses.map(course => (
+                    <CourseCard
+                      key={`free-${course.id}`}
+                      course={course}
+                      isOwned={isCourseOwned(course)}
+                      accentColor={getCategoryColor(course.category)}
+                      onClick={() => openCourse(course)}
+                    />
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {experienceMode === 'pro' && (
+              <div className="flex flex-wrap gap-2 mb-10">
+                <button
+                  type="button"
+                  onClick={() => setCatalogCategoryFilter('ALL')}
+                  className={`px-3.5 py-1.5 rounded-xl text-xs font-bold border transition-all ${
+                    catalogCategoryFilter === 'ALL' ? 'bg-blue-600 text-white border-blue-600' : 'border-white/10 bg-white/5 text-slate-400 hover:text-white'
+                  }`}
+                >
+                  Toutes les filières
+                </button>
+                {allCategoryKeys.filter(cat => coursesByCategory[cat]?.length).map(cat => (
+                  <button
+                    key={cat}
+                    type="button"
+                    onClick={() => setCatalogCategoryFilter(cat)}
+                    className={`px-3.5 py-1.5 rounded-xl text-xs font-bold border transition-all ${
+                      catalogCategoryFilter === cat ? 'bg-blue-600 text-white border-blue-600' : 'border-white/10 bg-white/5 text-slate-400 hover:text-white'
+                    }`}
+                  >
+                    {cat}
+                  </button>
+                ))}
+              </div>
+            )}
+
             <div className="space-y-20">
-              {allCategoryKeys.map(category => {
+              {visibleCategoryKeys.map(category => {
                 const categoryCourses = coursesByCategory[category];
                 if (!categoryCourses || categoryCourses.length === 0) return null;
 
@@ -390,7 +570,18 @@ const App: React.FC = () => {
         if (!isAdminModeAllowed) return null;
         return <AdminDashboard courses={allCourses} purchasesCount={purchasedCourseIds.length + 150} />;
       case View.Checkout: return selectedCourse ? <Checkout course={selectedCourse} onSuccess={() => { const nextPurchases = Array.from(new Set([...purchasedCourseIds, selectedCourse.id])); setPurchasedCourseIds(nextPurchases); localStorage.setItem('novaskill_purchases', JSON.stringify(nextPurchases)); setView(View.Learning); }} onCancel={() => setView(View.Catalog)} /> : null;
-      case View.Learning: return selectedCourse ? <LearningInterface course={selectedCourse} onExit={() => setView(role === 'admin' ? View.AdminCourses : View.Catalog)} /> : null;
+      case View.Learning:
+        return selectedCourse ? (
+          <LearningInterface
+            course={selectedCourse}
+            onExit={() => setView(role === 'admin' ? View.AdminCourses : View.Catalog)}
+            experienceMode={experienceMode}
+            setExperienceMode={handleSetExperienceMode}
+            theme={theme}
+            progress={courseProgress[selectedCourse.id]}
+            onUpdateProgress={handleUpdateProgress}
+          />
+        ) : null;
       case View.MyLearning: return (
         <div className="pt-32 px-6 pb-20 max-w-6xl mx-auto">
           <h1 className="text-4xl font-bold mb-12">Mes Campus</h1>
@@ -574,7 +765,17 @@ const App: React.FC = () => {
   return (
     <div className="min-h-screen">
       {view !== View.Learning && (
-        <Navbar currentView={view} setView={setView} role={isAdminModeAllowed ? role : 'client'} setRole={setRole} theme={theme} setTheme={setTheme} showAdminToggle={isAdminModeAllowed} />
+        <Navbar
+          currentView={view}
+          setView={setView}
+          role={isAdminModeAllowed ? role : 'client'}
+          setRole={setRole}
+          theme={theme}
+          setTheme={setTheme}
+          experienceMode={experienceMode}
+          setExperienceMode={handleSetExperienceMode}
+          showAdminToggle={isAdminModeAllowed}
+        />
       )}
       <main>
         {paymentNotice && (

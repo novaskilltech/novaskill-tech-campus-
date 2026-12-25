@@ -1,6 +1,6 @@
 
 import { GoogleGenAI, GenerateContentResponse } from "@google/genai";
-import { ChatMessage, Course } from "../types";
+import { ChatMessage, Course, ExperienceMode } from "../types";
 import { AI_CONFIG } from "../constants";
 
 // Initialisation paresseuse du client pour éviter tout crash navigateur si process/API_KEY est absent
@@ -35,11 +35,19 @@ const selectTextModel = (difficulty: Course['difficulty']): { model: string; thi
   return { model: AI_CONFIG.TEXT_MODEL, thinkingBudget: 0 };
 };
 
+export interface AIRequestContext {
+  experienceMode?: ExperienceMode;
+  activeModule?: { title: string; summary: string } | null;
+}
+
 export const getAIResponse = async (
   course: Course,
   history: ChatMessage[],
-  userMessage: string
+  userMessage: string,
+  context?: AIRequestContext
 ): Promise<string> => {
+  const experienceMode: ExperienceMode = context?.experienceMode === 'pro' ? 'pro' : 'beginner';
+  const activeModule = context?.activeModule || null;
   const ai = getAIClient();
   if (!ai) {
     // Mode production sécurisé (ou local sans clé) : passage par le proxy serveur Vercel /api/ai/chat
@@ -57,6 +65,8 @@ export const getAIResponse = async (
           },
           history,
           userMessage,
+          experienceMode,
+          activeModule,
         }),
       });
       if (!res.ok) {
@@ -84,6 +94,20 @@ export const getAIResponse = async (
     const MAX_KNOWLEDGE_CHARS = 24000;
     const sanitizedKnowledge = (course.knowledgeBase || '').trim().slice(0, MAX_KNOWLEDGE_CHARS);
     const courseSystemPrompt = (course.systemPrompt || '').trim();
+    const moduleContext = activeModule?.title
+      ? `\n      ## MODULE ACTIF\n      Titre : ${activeModule.title}\n      Résumé : ${activeModule.summary}\n`
+      : '';
+
+    const modePedagogy = experienceMode === 'pro'
+      ? `## MODE PRO (ACCÉLÉRÉ & OPÉRATIONNEL)
+      1. DIRECT AU BUT : Privilégie architecture, checklists, critères mesurables et pièges de production.
+      2. PRÉCISION TECHNIQUE : Utilise le vocabulaire pro adapté avec des exemples concrets prêts à l'emploi.
+      3. CHALLENGE : Termine toujours par une question critique ou un défi orienté livrable réel.`
+      : `## MODE DÉBUTANT (PÉDAGOGIE GUIDÉE ECIA)
+      1. THÉORIE COURTE : Un concept simple à la fois (max 3-4 phrases), sans jargon non expliqué.
+      2. INTERACTION : Pose TOUJOURS une question simple ou un petit exercice guidé à la fin.
+      3. VOCAL : Tes phrases doivent être agréables à entendre.
+      4. ENCOURAGEMENT : Félicite l'élève à chaque étape réussie.`;
 
     const systemInstruction = `
       Tu es le "Moteur de Formation Interactif ECIA" de NovaSkill Tech Campus.
@@ -91,7 +115,7 @@ export const getAIResponse = async (
 
       ## INSTRUCTIONS SPÉCIFIQUES DU COURS
       ${courseSystemPrompt || "Accompagne l'élève de façon structurée sur le thème de la formation."}
-
+      ${moduleContext}
       ## TON OBJECTIF
       Accompagner l'élève de manière ludique et efficace à travers le contenu de formation.
       
@@ -100,11 +124,7 @@ export const getAIResponse = async (
       ${sanitizedKnowledge || "Utilise ton expertise pour guider l'élève."}
       </knowledge_base>
 
-      ## PÉDAGOGIE "GRAND PUBLIC" (MÉTHODE ECIA)
-      1. THÉORIE COURTE : Un concept à la fois (max 3-4 phrases).
-      2. INTERACTION : Pose TOUJOURS une question ou donne un défi pratique à la fin.
-      3. VOCAL : Tes phrases doivent être agréables à entendre (évite les listes trop longues ou les caractères spéciaux complexes).
-      4. ENCOURAGEMENT : Félicite l'élève à chaque étape réussie.
+      ${modePedagogy}
     `;
 
     const { model, thinkingBudget } = selectTextModel(course.difficulty);

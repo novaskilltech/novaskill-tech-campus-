@@ -1,6 +1,44 @@
 
 export type UserRole = 'client' | 'admin';
 export type Theme = 'dark' | 'light' | 'midnight';
+export type ExperienceMode = 'beginner' | 'pro';
+
+export interface QuizQuestion {
+  question: string;
+  options: string[];
+  correctIndex: number;
+  explanation: string;
+}
+
+export interface ModuleBeginnerContent {
+  summary: string;
+  analogy: string;
+  keyPoints: string[];
+  exercise: string;
+  promptTemplate: string;
+}
+
+export interface ModuleProContent {
+  summary: string;
+  checklist: string[];
+  prodPitfalls: string[];
+  exercise: string;
+  promptTemplate: string;
+}
+
+export interface CourseModule {
+  id: string;
+  title: string;
+  durationMin: number;
+  beginner: ModuleBeginnerContent;
+  pro: ModuleProContent;
+  quiz: QuizQuestion[];
+}
+
+export interface CourseProgress {
+  completedModules: string[];
+  quizScores: Record<string, number>;
+}
 
 export interface Course {
   id: string;
@@ -17,6 +55,7 @@ export interface Course {
   isFeatured?: boolean;
   externalUrl?: string;
   stripeUrl?: string;
+  modules?: CourseModule[];
 }
 
 export interface ChatMessage {

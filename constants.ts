@@ -71,8 +71,7 @@ export const COURSES: Course[] = [
     difficulty: 'Débutant',
     duration: '20h',
     icon: '🧱',
-    price: 59.00,
-    stripeUrl: 'https://buy.stripe.com/cNidR958e7sH5Jx1eugbm0M',
+    price: 0,
     systemPrompt: 'Tu es FrontNova Junior. Ton programme : HTML sémantique, SEO on-page, CSS moderne (Flex/Grid), Responsive design. Projet : Landing page + page produit.'
   },
   {
@@ -114,8 +113,7 @@ export const COURSES: Course[] = [
     difficulty: 'Débutant',
     duration: '10h',
     icon: '✍️',
-    price: 69.00,
-    stripeUrl: 'https://buy.stripe.com/aFa14nfMS8wL2xlcXcgbm0P',
+    price: 0,
     systemPrompt: 'Tu es LexiNova AI. Ton programme : Brief SEO, Intention de recherche, Production IA + Réécriture humaine, QA factuel. Projet : 5 contenus publiables.'
   },
   {
@@ -157,8 +155,7 @@ export const COURSES: Course[] = [
     difficulty: 'Débutant',
     duration: '15h',
     icon: '🚀',
-    price: 79.00,
-    stripeUrl: 'https://buy.stripe.com/00w5kDasy7sH3Bp8GWgbm0S',
+    price: 0,
     systemPrompt: 'Tu es GrowthNova Spark. Ton programme : Offres, Canaux d\'acquisition, Message-Market Fit, KPIs & Tracking simple. Projet : Plan d\'acquisition 30 jours.'
   },
   {
@@ -200,8 +197,7 @@ export const COURSES: Course[] = [
     difficulty: 'Débutant',
     duration: '20h',
     icon: '📊',
-    price: 79.00,
-    stripeUrl: 'https://buy.stripe.com/8x228rcAG6oD0pd4qGgbm0V',
+    price: 0,
     systemPrompt: 'Tu es DataNova Entry. Ton programme : Excel avancé (TCD, fonctions), Bases Python Data, Nettoyage simple (CSV). Projet : Rapport mensuel + Dataset nettoyé.'
   },
   {
@@ -243,8 +239,7 @@ export const COURSES: Course[] = [
     difficulty: 'Débutant',
     duration: '25h',
     icon: '💻',
-    price: 89.00,
-    stripeUrl: 'https://buy.stripe.com/4gM28r7gm3crdbZ7CSgbm0Y',
+    price: 0,
     systemPrompt: 'Tu es PyNova Core. Ton programme : Bases Python, Fonctions, Structures de données, Fichiers, Bonnes pratiques, Debugging. Projet : Automate + Parseur + Mini CLI.'
   },
   {

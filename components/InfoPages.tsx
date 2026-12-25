@@ -8,7 +8,7 @@ interface InfoPageProps {
   onClearLocalData: () => void;
 }
 
-const LOCAL_KEYS = ['novaskill_custom_courses', 'novaskill_purchases', 'novaskill_unlimited'];
+const LOCAL_KEYS = ['novaskill_custom_courses', 'novaskill_purchases', 'novaskill_unlimited', 'novaskill_mode', 'novaskill_progress'];
 
 export const InfoPages: React.FC<InfoPageProps> = ({ view, theme, setView, onClearLocalData }) => {
   const [rgpdMessage, setRgpdMessage] = useState<string | null>(null);

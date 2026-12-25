@@ -1,6 +1,6 @@
 
 import React, { useState } from 'react';
-import { View, UserRole, Theme } from '../types';
+import { View, UserRole, Theme, ExperienceMode } from '../types';
 import { Logo3D } from './Logo3D';
 
 interface NavbarProps {
@@ -10,10 +10,22 @@ interface NavbarProps {
   setRole: (role: UserRole) => void;
   theme: Theme;
   setTheme: (theme: Theme) => void;
+  experienceMode: ExperienceMode;
+  setExperienceMode: (mode: ExperienceMode) => void;
   showAdminToggle?: boolean;
 }
 
-export const Navbar: React.FC<NavbarProps> = ({ currentView, setView, role, setRole, theme, setTheme, showAdminToggle = false }) => {
+export const Navbar: React.FC<NavbarProps> = ({
+  currentView,
+  setView,
+  role,
+  setRole,
+  theme,
+  setTheme,
+  experienceMode,
+  setExperienceMode,
+  showAdminToggle = false,
+}) => {
   const isAdmin = showAdminToggle && role === 'admin';
   const [menuOpen, setMenuOpen] = useState(false);
 
@@ -41,7 +53,42 @@ export const Navbar: React.FC<NavbarProps> = ({ currentView, setView, role, setR
           </div>
         </div>
 
-        <div className="flex items-center gap-2 sm:gap-5">
+        <div className="flex items-center gap-2 sm:gap-4">
+          {!isAdmin && (
+            <div
+              role="group"
+              aria-label="Choisir le mode d'interface"
+              className={`hidden sm:flex p-1 rounded-lg border ${theme === 'light' ? 'bg-slate-200/80 border-slate-300' : 'bg-slate-900/80 border-white/10'}`}
+            >
+              <button
+                type="button"
+                onClick={() => setExperienceMode('beginner')}
+                className={`px-2.5 py-1 rounded-md text-[10px] font-bold transition-all ${
+                  experienceMode === 'beginner'
+                    ? 'bg-emerald-500 text-slate-950 shadow-sm'
+                    : theme === 'light'
+                    ? 'text-slate-600 hover:text-slate-900'
+                    : 'text-slate-300 hover:text-white'
+                }`}
+              >
+                🌱 Débutant
+              </button>
+              <button
+                type="button"
+                onClick={() => setExperienceMode('pro')}
+                className={`px-2.5 py-1 rounded-md text-[10px] font-bold transition-all ${
+                  experienceMode === 'pro'
+                    ? 'bg-blue-600 text-white shadow-sm'
+                    : theme === 'light'
+                    ? 'text-slate-600 hover:text-slate-900'
+                    : 'text-slate-300 hover:text-white'
+                }`}
+              >
+                ⚡ Pro
+              </button>
+            </div>
+          )}
+
           <div className={`flex p-1 rounded-lg border ${theme === 'light' ? 'bg-slate-200/80 border-slate-300' : theme === 'midnight' ? 'bg-[#120b2d]/90 border-cyan-400/30' : 'bg-slate-800/80 border-white/10'}`}>
             <button onClick={() => setTheme('light')} className={`px-2 py-1 rounded-md text-[10px] font-bold transition-all ${theme === 'light' ? 'bg-white text-slate-900 shadow-sm' : theme === 'midnight' ? 'text-cyan-100/80 hover:text-white' : 'text-slate-200 hover:text-white'}`}>Classique</button>
             <button onClick={() => setTheme('dark')} className={`px-2 py-1 rounded-md text-[10px] font-bold transition-all ${theme === 'dark' ? 'bg-slate-600 text-white shadow-sm' : theme === 'light' ? 'text-slate-600 hover:text-slate-900' : 'text-slate-200 hover:text-white'}`}>Nuit</button>
@@ -90,6 +137,25 @@ export const Navbar: React.FC<NavbarProps> = ({ currentView, setView, role, setR
 
       {menuOpen && (
         <div className="md:hidden mt-3 pt-3 border-t border-[var(--border)] flex flex-col gap-2">
+          {!isAdmin && (
+            <div className="flex items-center gap-2 px-2 pb-2 border-b border-[var(--border)]">
+              <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500">Mode :</span>
+              <button
+                type="button"
+                onClick={() => setExperienceMode('beginner')}
+                className={`flex-1 py-1.5 rounded-lg text-xs font-bold ${experienceMode === 'beginner' ? 'bg-emerald-500 text-slate-950' : 'bg-white/5 text-slate-400'}`}
+              >
+                🌱 Débutant
+              </button>
+              <button
+                type="button"
+                onClick={() => setExperienceMode('pro')}
+                className={`flex-1 py-1.5 rounded-lg text-xs font-bold ${experienceMode === 'pro' ? 'bg-blue-600 text-white' : 'bg-white/5 text-slate-400'}`}
+              >
+                ⚡ Pro
+              </button>
+            </div>
+          )}
           {!isAdmin ? (
             <>
               <button onClick={() => navigate(View.Catalog)} className="text-left py-2 px-3 rounded-lg hover:bg-white/10 text-sm font-medium">Formations</button>
