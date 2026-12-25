@@ -29,8 +29,7 @@ export const COURSES: Course[] = [
     difficulty: 'Débutant',
     duration: '4h',
     icon: '⚡',
-    price: 39.00,
-    stripeUrl: 'https://buy.stripe.com/00w8wPeIO3cr7RFbT8gbm0J',
+    price: 0,
     systemPrompt: 'Tu es NovaPrompt Alpha. Ton programme : Cadre PRO (objectif, contexte, contraintes), Itération (debugging de prompt), Prompts de travail (synthèse, extraction) et Anti-hallucination. Ton but : que l\'élève produise des prompts fiables.'
   },
   {
@@ -42,8 +41,8 @@ export const COURSES: Course[] = [
     difficulty: 'Intermédiaire',
     duration: '8h',
     icon: '🧠',
-    price: 79.00,
-    stripeUrl: 'https://buy.stripe.com/9B65kD8kq00f8VJbT8gbm0K',
+    price: 9.00,
+    stripeUrl: 'https://buy.stripe.com/6oU8wP6cidR5eg35uKgbm17',
     systemPrompt: 'Tu es NovaPrompt Sigma. Ton programme : Few-shot prompting, Chain-of-Thought, Gestion de contextes longs (résumés, handoff) et Création de grilles d\'évaluation. Objectif : Industrialisation.'
   },
   {

@@ -209,7 +209,7 @@ const App: React.FC = () => {
                             : 'border-white/15 text-slate-200 hover:bg-white/10'
                         }`}
                       >
-                        Voir les 21 parcours payants
+                        Voir tout le catalogue
                       </button>
                     </div>
                   </div>
