@@ -127,7 +127,7 @@ export const InfoPages: React.FC<InfoPageProps> = ({ view, theme, setView, onCle
                 <p><strong>Identifiant légal (SIRET / RCS / ICE) :</strong> [À COMPLÉTER]</p>
                 <p><strong>Adresse du siège :</strong> [À COMPLÉTER]</p>
                 <p><strong>Directeur de la publication :</strong> [À COMPLÉTER]</p>
-                <p><strong>Contact :</strong> [À COMPLÉTER — email support]</p>
+                <p><strong>Contact :</strong> <a href="mailto:support@novaskill.tech" className="underline text-blue-500">support@novaskill.tech</a></p>
               </div>
             </Section>
 
@@ -167,7 +167,7 @@ export const InfoPages: React.FC<InfoPageProps> = ({ view, theme, setView, onCle
             </Section>
 
             <Section title="4. Abonnements et résiliation">
-              <p>Les formules <strong>Pass Mensuel</strong> (29 €/mois) et <strong>Pass Annuel</strong> (199 €/an) sont reconduites automatiquement jusqu'à résiliation. Vous pouvez annuler votre renouvellement à tout moment avant l'échéance suivante en contactant le support : <code>[À COMPLÉTER — email]</code>.</p>
+              <p>Les formules <strong>Pass Mensuel</strong> (29 €/mois) et <strong>Pass Annuel</strong> (199 €/an) sont reconduites automatiquement jusqu'à résiliation. Vous pouvez annuler votre renouvellement à tout moment avant l'échéance suivante en contactant le support : <a href="mailto:support@novaskill.tech" className="underline text-blue-500">support@novaskill.tech</a>.</p>
               <p>L'accès aux mentors IA inclut une politique d'usage raisonnable (texte illimité, quotas audio mensuels sur les abonnements) pour garantir la qualité de service.</p>
             </Section>
 
@@ -176,7 +176,7 @@ export const InfoPages: React.FC<InfoPageProps> = ({ view, theme, setView, onCle
             </Section>
 
             <Section title="6. Remboursements, litiges & médiation">
-              <p>Pour toute demande de remboursement ou réclamation : <code>[À COMPLÉTER — email]</code>. En cas de litige, une solution amiable sera recherchée prioritairement avant tout recours au médiateur de la consommation compétent (<code>[À COMPLÉTER]</code>).</p>
+              <p>Pour toute demande de remboursement ou réclamation : <a href="mailto:support@novaskill.tech" className="underline text-blue-500">support@novaskill.tech</a>. En cas de litige, une solution amiable sera recherchée prioritairement avant tout recours au médiateur de la consommation compétent (<code>[À COMPLÉTER]</code>).</p>
             </Section>
 
             <Section title="7. Droit applicable">
@@ -241,7 +241,7 @@ export const InfoPages: React.FC<InfoPageProps> = ({ view, theme, setView, onCle
 
             <Section title="4. Vos droits RGPD (DSAR)">
               <p>Vous disposez des droits d'accès, de rectification, d'effacement, de limitation, de portabilité et d'opposition, ainsi que du droit d'introduire une réclamation auprès de la <strong>CNIL</strong> (cnil.fr) ou de l'autorité de votre pays.</p>
-              <p><strong>Responsable du traitement :</strong> OMRAYANAIR (dépendant de Horizon Solutions). Pour toute demande liée à des données traitées par Stripe ou notre support : <code>[À COMPLÉTER — email DPO / contact]</code>.</p>
+              <p><strong>Responsable du traitement :</strong> OMRAYANAIR (dépendant de Horizon Solutions). Pour toute demande liée à des données traitées par Stripe ou notre support : <a href="mailto:support@novaskill.tech" className="underline text-blue-500">support@novaskill.tech</a>.</p>
             </Section>
 
             <Section title="5. Gérer vos données locales (immédiat)">
@@ -286,12 +286,16 @@ export const InfoPages: React.FC<InfoPageProps> = ({ view, theme, setView, onCle
               <div className={`rounded-2xl border p-5 space-y-2 ${box}`}>
                 <h2 className="font-bold text-base">Support pédagogique & technique</h2>
                 <p className="text-xs leading-relaxed">Pour tout accès à une formation, bug ou question sur les parcours.</p>
-                <p className="text-sm font-mono font-bold text-blue-500">[À COMPLÉTER — support@novaskill.tech]</p>
+                <p className="text-sm font-mono font-bold text-blue-500">
+                  <a href="mailto:support@novaskill.tech" className="hover:underline">support@novaskill.tech</a>
+                </p>
               </div>
               <div className={`rounded-2xl border p-5 space-y-2 ${box}`}>
                 <h2 className="font-bold text-base">Facturation, remboursements & RGPD</h2>
                 <p className="text-xs leading-relaxed">Précisez votre email utilisé lors du paiement Stripe ou l'objet de votre demande DSAR.</p>
-                <p className="text-sm font-mono font-bold text-emerald-500">[À COMPLÉTER — privacy@novaskill.tech]</p>
+                <p className="text-sm font-mono font-bold text-emerald-500">
+                  <a href="mailto:support@novaskill.tech" className="hover:underline">support@novaskill.tech</a>
+                </p>
               </div>
             </div>
 
