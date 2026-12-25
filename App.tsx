@@ -104,7 +104,12 @@ const App: React.FC = () => {
           setView(View.MyLearning);
         } else {
           const prev = JSON.parse(localStorage.getItem('novaskill_purchases') || '[]');
-          const next = Array.from(new Set([...(Array.isArray(prev) ? prev : []), paid]));
+          const packIncludes: Record<string, string[]> = {
+            'pack-ai-marketing': ['pack-ai-marketing', 'prompt-1', 'prompt-2', 'seo-1', 'seo-2', 'growth-1', 'growth-2'],
+            'pack-fullstack': ['pack-fullstack', 'front-1', 'front-3', 'py-1', 'py-2'],
+          };
+          const unlocked = packIncludes[paid] || [paid];
+          const next = Array.from(new Set([...(Array.isArray(prev) ? prev : []), ...unlocked]));
           setPurchasedCourseIds(next);
           localStorage.setItem('novaskill_purchases', JSON.stringify(next));
           setPaymentNotice('Merci ! Votre formation est débloquée sur cet appareil.');
@@ -189,6 +194,7 @@ const App: React.FC = () => {
     'Growth Marketing': { color: 'orange', titleColor: 'text-orange-400' },
     'Data Science': { color: 'pink', titleColor: 'text-pink-400' },
     'Coding': { color: 'yellow', titleColor: 'text-yellow-400' },
+    'Cybersécurité': { color: 'rose', titleColor: 'text-rose-400' },
     'Pack Avantage': { color: 'indigo', titleColor: 'text-indigo-400' },
     'Bonus': { color: 'slate', titleColor: 'text-slate-400' }
   };
@@ -344,7 +350,7 @@ const App: React.FC = () => {
               </div>
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                 {(experienceMode === 'beginner'
-                  ? allCourses.filter(c => (!c.price || c.price === 0) && !c.externalUrl).slice(0, 6)
+                  ? allCourses.filter(c => (!c.price || c.price === 0) && !c.externalUrl).slice(0, 7)
                   : allCourses.filter(c => c.difficulty === 'Intermédiaire' || c.difficulty === 'Expert').slice(0, 6)
                 ).map(course => (
                   <CourseCard
@@ -451,6 +457,7 @@ const App: React.FC = () => {
           'Growth Marketing',
           'Data Science',
           'Coding',
+          'Cybersécurité',
           'Pack Avantage',
           'Bonus'
         ];

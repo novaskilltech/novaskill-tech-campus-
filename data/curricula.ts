@@ -1,6 +1,8 @@
 import { CourseModule } from '../types';
+import { CYBER_CURRICULA } from './cyberCurricula';
 
 export const COURSE_CURRICULA: Record<string, CourseModule[]> = {
+  ...CYBER_CURRICULA,
   'prompt-1': [
     {
       id: 'p1-m1',

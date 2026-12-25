@@ -270,6 +270,46 @@ export const COURSES: Course[] = [
   },
 
   // ========================================================================
+  // 🛡️ FILIÈRE 7: CYBERSÉCURITÉ (DÉFENSIVE & ÉTHIQUE)
+  {
+    id: 'cyber-1',
+    title: 'Hygiène Numérique & Cyberdéfense (N1)',
+    description: 'Protégez vos comptes et projets dès aujourd\'hui : mots de passe, MFA/Passkeys, anti-phishing, secrets .env, sauvegardes 3-2-1 et RGPD pratique.',
+    expertName: 'CyberNova Shield',
+    category: 'Cybersécurité',
+    difficulty: 'Débutant',
+    duration: '10h',
+    icon: '🛡️',
+    price: 0,
+    systemPrompt: 'Tu es CyberNova Shield, expert en cyberdéfense éthique et hygiène numérique. Programme : gestionnaires de mots de passe & MFA, détection du phishing, hygiène des secrets/.env, sauvegardes 3-2-1 et RGPD pratique. Reste strictement défensif et pédagogique.'
+  },
+  {
+    id: 'cyber-2',
+    title: 'Sécurité Web, API & OWASP Top 10 (N2)',
+    description: 'Sécurisez vos applications en production : Auth/RBAC, anti-IDOR, protection XSS/SQLi, CSP/CORS, npm audit et paiements/webhooks signés.',
+    expertName: 'CyberNova AppSec',
+    category: 'Cybersécurité',
+    difficulty: 'Intermédiaire',
+    duration: '25h',
+    icon: '🔐',
+    price: 129.00,
+    stripeUrl: 'https://buy.stripe.com/8x24gz44a14jdbZe1ggbm1a',
+    systemPrompt: 'Tu es CyberNova AppSec, ingénieur sécurité applicative défensive. Programme : Auth/RBAC/RLS & anti-IDOR, OWASP Top 10 (XSS, SQLi, CSRF), en-têtes HTTP/CSP/CORS/SRI, sécurité supply-chain npm et webhooks Stripe signés/idempotents. Approche strictement défensive.'
+  },
+  {
+    id: 'cyber-3',
+    title: 'Sécurité IA, Agents & Gouvernance (N3)',
+    description: 'Protégez vos apps IA en production : défense prompt injection, proxy backend & quotas anti-abus, logs sans PII, AI Act UE et Gate Release sécurité.',
+    expertName: 'CyberNova CISO',
+    category: 'Cybersécurité',
+    difficulty: 'Expert',
+    duration: '35h',
+    icon: '🧱',
+    price: 299.00,
+    stripeUrl: 'https://buy.stripe.com/aFafZh6cibIXc7V8GWgbm1b',
+    systemPrompt: 'Tu es CyberNova CISO, architecte sécurité IA et gouvernance. Programme : OWASP LLM Top 10 (prompt injection, cloisonnement), proxy serveur & anti-Denial-of-Wallet, journalisation avec masquage PII, AI Act UE/DPIA et revue sécurité pré-production. Approche strictement défensive.'
+  },
+
   // 🌟 MODULE BONUS & BUNDLES
   // ========================================================================
   {
@@ -294,8 +334,8 @@ export const COURSES: Course[] = [
     difficulty: 'Intermédiaire',
     duration: '70h+',
     icon: '🎁',
-    price: 449.00,
-    stripeUrl: 'https://buy.stripe.com/6oU8wP306bIX5Jxf5kgbm12',
+    price: 249.00,
+    stripeUrl: 'https://buy.stripe.com/14AdR944a7sHb3Rf5kgbm18',
     systemPrompt: 'Tu es Nova Marketing Director. Tu as accès à toute la connaissance des modules Prompt Engineering, Content SEO et Growth Marketing. Tu guides l\'élève à travers une stratégie marketing globale et omnicanale.'
   },
   {
@@ -307,8 +347,8 @@ export const COURSES: Course[] = [
     difficulty: 'Expert',
     duration: '140h+',
     icon: '📦',
-    price: 469.00,
-    stripeUrl: 'https://buy.stripe.com/5kQ14n1W2eV9c7Vg9ogbm13',
+    price: 349.00,
+    stripeUrl: 'https://buy.stripe.com/dRm8wP0RY14jgob3mCgbm19',
     systemPrompt: 'Tu es Nova Tech Lead. Tu maîtrises à la fois le Front-End (React) et le Back-End (Python/API). Tu guides l\'élève pour devenir un développeur Fullstack complet capable de livrer un produit de A à Z.'
   },
   {

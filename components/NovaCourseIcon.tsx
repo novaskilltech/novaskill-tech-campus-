@@ -15,7 +15,7 @@ interface VariantConfig {
   accentEnd: string;
   eyeColor: string;
   tiltDeg: number;
-  badgeType: 'spark' | 'brackets' | 'quill' | 'rocket' | 'bars' | 'terminal' | 'briefcase' | 'crown';
+  badgeType: 'spark' | 'brackets' | 'quill' | 'rocket' | 'bars' | 'terminal' | 'briefcase' | 'crown' | 'shield';
 }
 
 const getVariant = (category: string): VariantConfig => {
@@ -82,6 +82,19 @@ const getVariant = (category: string): VariantConfig => {
       eyeColor: '#f472b6',
       tiltDeg: -3,
       badgeType: 'bars',
+    };
+  }
+  if (category.includes('Cybersécurité')) {
+    return {
+      id: 'cyber',
+      label: 'NOVA-256 Cyberdéfense',
+      primaryStart: '#fb7185',
+      primaryEnd: '#be123c',
+      accentStart: '#38bdf8',
+      accentEnd: '#0284c7',
+      eyeColor: '#fda4af',
+      tiltDeg: 0,
+      badgeType: 'shield',
     };
   }
   if (category.includes('Coding')) {
@@ -174,6 +187,15 @@ export const NovaCourseIcon: React.FC<NovaCourseIconProps> = ({
             d="M32 3 L37 13 H27 Z"
             fill={`url(#${accentId})`}
           />
+        ) : v.badgeType === 'shield' ? (
+          <path
+            d="M32 24 L40 27 V32 C40 36.2 36.5 39.2 32 40.5 C27.5 39.2 24 36.2 24 32 V27 L32 24 Z"
+            stroke={v.eyeColor}
+            strokeWidth="2.4"
+            strokeLinejoin="round"
+            fill={v.eyeColor}
+            fillOpacity="0.22"
+          />
         ) : (
           <g>
             <rect x="30" y="7" width="4" height="8" rx="2" fill="#334155" />
@@ -228,6 +250,15 @@ export const NovaCourseIcon: React.FC<NovaCourseIconProps> = ({
             <rect x="34" y="24" width="4" height="15" rx="1.5" />
             <rect x="40" y="29" width="3" height="10" rx="1.5" />
           </g>
+        ) : v.badgeType === 'shield' ? (
+          <path
+            d="M32 24 L40 27 V32 C40 36.2 36.5 39.2 32 40.5 C27.5 39.2 24 36.2 24 32 V27 L32 24 Z"
+            stroke={v.eyeColor}
+            strokeWidth="2.4"
+            strokeLinejoin="round"
+            fill={v.eyeColor}
+            fillOpacity="0.22"
+          />
         ) : (
           <g fill={v.eyeColor}>
             <rect x="22" y="27" width="7" height="9" rx="3.5" />
