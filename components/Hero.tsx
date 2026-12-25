@@ -5,6 +5,7 @@ import { NovaMascot256, NovaState } from './NovaMascot256';
 interface HeroProps {
   onStart: () => void;
   onFeatured: () => void;
+  onFreeHook?: () => void;
   theme: Theme;
 }
 
@@ -15,10 +16,11 @@ const DEMO_LINES: { state: NovaState; label: string; text: string }[] = [
   { state: 'success', label: 'Succès', text: '« Validé à 94 % ! Ton exercice est prêt pour ton portfolio. »' },
 ];
 
-export const Hero: React.FC<HeroProps> = ({ onStart, onFeatured, theme }) => {
+export const Hero: React.FC<HeroProps> = ({ onStart, onFeatured, onFreeHook, theme }) => {
   const [demoIndex, setDemoIndex] = useState(0);
   const activeDemo = DEMO_LINES[demoIndex];
   const isLight = theme === 'light';
+  const handleHookClick = onFreeHook || onFeatured;
 
   return (
     <section className="relative pt-28 sm:pt-36 pb-16 sm:pb-24 px-6 overflow-hidden">
@@ -37,15 +39,15 @@ export const Hero: React.FC<HeroProps> = ({ onStart, onFeatured, theme }) => {
         <div className="lg:col-span-7 text-center lg:text-left">
           <button
             type="button"
-            onClick={onFeatured}
-            className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-orange-500/10 border border-orange-500/25 mb-6 hover:scale-[1.03] transition-transform"
+            onClick={handleHookClick}
+            className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-emerald-500/15 border border-emerald-500/30 mb-6 hover:scale-[1.03] transition-transform"
           >
             <span className="flex h-2 w-2 relative" aria-hidden="true">
-              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-orange-400 opacity-75" />
-              <span className="relative inline-flex rounded-full h-2 w-2 bg-orange-500" />
+              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
+              <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500" />
             </span>
-            <span className="text-[11px] font-bold text-orange-500 uppercase tracking-widest">
-              21 Formations • Mentor IA Vocal 24/7
+            <span className="text-[11px] font-bold text-emerald-500 uppercase tracking-widest">
+              Gratuit • Antigravity Academy FR (28 modules) ↗
             </span>
           </button>
 
@@ -72,14 +74,14 @@ export const Hero: React.FC<HeroProps> = ({ onStart, onFeatured, theme }) => {
             </button>
             <button
               type="button"
-              onClick={onFeatured}
+              onClick={handleHookClick}
               className={`px-8 py-4 rounded-2xl font-bold text-base sm:text-lg transition-all w-full sm:w-auto border ${
                 isLight
-                  ? 'bg-white hover:bg-slate-50 text-slate-900 border-slate-300 shadow-sm'
-                  : 'bg-white/5 hover:bg-white/10 text-white border-white/15'
+                  ? 'bg-emerald-50 hover:bg-emerald-100 text-emerald-900 border-emerald-300 shadow-sm'
+                  : 'bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border-emerald-500/35'
               }`}
             >
-              Tester Prompt N1 →
+              Commencer gratuitement ↗
             </button>
           </div>
 

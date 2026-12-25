@@ -150,33 +150,90 @@ const App: React.FC = () => {
 
   const renderContent = () => {
     switch (view) {
-      case View.Home:
+      case View.Home: {
+        const freeHookCourse = allCourses.find(c => c.id === 'antigravity-academy-fr');
+        const openFreeHook = () => {
+          if (freeHookCourse) openCourse(freeHookCourse);
+        };
+
         return (
           <>
-            <Hero 
+            <Hero
               theme={theme}
-              onStart={() => setView(View.Catalog)} 
+              onStart={() => setView(View.Catalog)}
+              onFreeHook={openFreeHook}
               onFeatured={() => {
                 const promptCourse = allCourses.find(c => c.id === 'prompt-1');
                 if (promptCourse) { setSelectedCourse(promptCourse); setView(isCourseOwned(promptCourse) ? View.Learning : View.Checkout); }
               }}
             />
+
+            {freeHookCourse && (
+              <section className="px-6 pb-16 max-w-6xl mx-auto">
+                <div
+                  className={`glass-card rounded-3xl p-7 sm:p-10 border relative overflow-hidden ${
+                    theme === 'light'
+                      ? 'border-emerald-300/70 bg-gradient-to-br from-emerald-50/90 via-white/90 to-blue-50/90'
+                      : 'border-emerald-500/30 bg-gradient-to-br from-emerald-950/40 via-slate-900/60 to-blue-950/40'
+                  }`}
+                >
+                  <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+                    <div className="max-w-2xl">
+                      <span className="inline-flex items-center gap-2 text-[10px] font-black uppercase tracking-widest px-3 py-1 rounded-full bg-emerald-500/15 text-emerald-500 border border-emerald-500/30 mb-4">
+                        🎁 100 % Gratuit • Accès libre • ~30 h
+                      </span>
+                      <h2 className="text-2xl sm:text-4xl font-black mb-3 tracking-tight">
+                        Antigravity Academy FR <span className="nova-gradient-text">— 28 modules</span>
+                      </h2>
+                      <p className={`text-sm sm:text-base leading-relaxed mb-4 ${theme === 'light' ? 'text-slate-700' : 'text-slate-300'}`}>
+                        Apprenez Google Antigravity étape par étape : <strong>Initiation</strong>, <strong>Autonomie</strong>, <strong>Personnalisation</strong> (Rules, Skills, MCP, Hooks, sous-agents) et <strong>Perfectionnement</strong> avec ateliers pratiques, captures et quiz.
+                      </p>
+                      <p className="text-[11px] text-slate-500">
+                        Formation indépendante, non affiliée ni certifiée par Google.
+                      </p>
+                    </div>
+                    <div className="shrink-0 flex flex-col sm:flex-row lg:flex-col gap-3">
+                      <button
+                        type="button"
+                        onClick={openFreeHook}
+                        className="px-7 py-4 rounded-2xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-sm sm:text-base shadow-lg shadow-emerald-500/25 transition-all hover:scale-[1.02] whitespace-nowrap"
+                      >
+                        Accéder gratuitement ↗
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setView(View.Catalog)}
+                        className={`px-7 py-3 rounded-2xl font-bold text-xs sm:text-sm border transition-all whitespace-nowrap ${
+                          theme === 'light'
+                            ? 'border-slate-300 text-slate-700 hover:bg-slate-100'
+                            : 'border-white/15 text-slate-200 hover:bg-white/10'
+                        }`}
+                      >
+                        Voir les 21 parcours payants
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </section>
+            )}
+
             <div className="px-6 pb-20 max-w-6xl mx-auto">
               <h2 className="text-2xl font-bold mb-10">Formations à la Une</h2>
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                 {allCourses.slice(0, 3).map(course => (
-                  <CourseCard 
-                    key={course.id} 
-                    course={course} 
-                    isOwned={isCourseOwned(course)} 
+                  <CourseCard
+                    key={course.id}
+                    course={course}
+                    isOwned={isCourseOwned(course)}
                     accentColor={getCategoryColor(course.category)}
-                    onClick={() => openCourse(course)} 
+                    onClick={() => openCourse(course)}
                   />
                 ))}
               </div>
             </div>
           </>
         );
+      }
 
       case View.AdminCourses:
         if (!isAdminModeAllowed) return null;
