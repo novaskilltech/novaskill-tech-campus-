@@ -8,6 +8,7 @@ interface FooterProps {
 
 export const Footer: React.FC<FooterProps> = ({ theme, setView }) => {
   const isLight = theme === 'light';
+  const isNativeApp = typeof window !== 'undefined' && Boolean((window as any).Capacitor?.isNativePlatform?.());
   const linkClass = `text-xs sm:text-sm transition-colors hover:underline underline-offset-4 ${
     isLight ? 'text-slate-600 hover:text-slate-900' : 'text-slate-400 hover:text-white'
   }`;
@@ -59,6 +60,17 @@ export const Footer: React.FC<FooterProps> = ({ theme, setView }) => {
                 </a>
               </li>
               <li><button type="button" onClick={() => setView(View.Catalog)} className={linkClass}>Prompt Engineering N1 (0 €)</button></li>
+              {!isNativeApp && (
+                <li className="pt-2">
+                  <a
+                    href="/downloads/NovaSkill-Academy.apk"
+                    download="NovaSkill-Academy.apk"
+                    className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/35 text-emerald-500 text-xs font-bold transition-colors"
+                  >
+                    📱 Télécharger l'app Android (.apk)
+                  </a>
+                </li>
+              )}
             </ul>
           </div>
         </div>

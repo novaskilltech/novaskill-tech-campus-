@@ -9,7 +9,32 @@ const isRateLimit = (error: unknown): boolean => {
   return msg.includes('429') || msg.includes('RESOURCE_EXHAUSTED') || msg.toLowerCase().includes('quota');
 };
 
+const ALLOWED_ORIGINS = new Set([
+  'https://academy.novaskill.tech',
+  'https://localhost',
+  'http://localhost',
+  'capacitor://localhost',
+  'http://127.0.0.1:3000',
+  'http://localhost:3000',
+]);
+
+function applyCors(req: any, res: any): boolean {
+  const origin = String(req.headers?.origin || '');
+  if (origin && ALLOWED_ORIGINS.has(origin)) {
+    res.setHeader('Access-Control-Allow-Origin', origin);
+    res.setHeader('Vary', 'Origin');
+  }
+  res.setHeader('Access-Control-Allow-Methods', 'POST, OPTIONS');
+  res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
+  if (req.method === 'OPTIONS') {
+    res.status(204).end();
+    return true;
+  }
+  return false;
+}
+
 export default async function handler(req: any, res: any) {
+  if (applyCors(req, res)) return;
   if (req.method !== 'POST') {
     res.setHeader('Allow', 'POST');
     return res.status(405).json({ error: 'Method Not Allowed' });

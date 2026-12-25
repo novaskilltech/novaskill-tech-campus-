@@ -7,6 +7,15 @@ import { AI_CONFIG } from "../constants";
 let aiClient: GoogleGenAI | null = null;
 let cachedApiKey = '';
 
+const getApiBaseUrl = (): string => {
+  if (typeof window === 'undefined') return '';
+  const isCapacitor = Boolean((window as any).Capacitor?.isNativePlatform?.());
+  const isNativeOrigin =
+    window.location.protocol === 'capacitor:' ||
+    (import.meta.env.PROD && (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1'));
+  return isCapacitor || isNativeOrigin ? 'https://academy.novaskill.tech' : '';
+};
+
 const getApiKey = (): string => {
   // En production, Rollup supprime ce bloc : aucune clé VITE_* ne doit entrer dans dist/.
   if (import.meta.env.DEV) {
@@ -52,7 +61,7 @@ export const getAIResponse = async (
   if (!ai) {
     // Mode production sécurisé (ou local sans clé) : passage par le proxy serveur Vercel /api/ai/chat
     try {
-      const res = await fetch('/api/ai/chat', {
+      const res = await fetch(`${getApiBaseUrl()}/api/ai/chat`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -169,7 +178,7 @@ export const generateSpeech = async (text: string): Promise<SpeechResult> => {
   const ai = getAIClient();
   if (!ai) {
     // Mode production sécurisé : passage par le proxy serveur Vercel /api/ai/tts
-    const res = await fetch('/api/ai/tts', {
+    const res = await fetch(`${getApiBaseUrl()}/api/ai/tts`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ text, voiceName: AI_CONFIG.VOICE_NAME }),

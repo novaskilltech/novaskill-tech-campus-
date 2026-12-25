@@ -20,6 +20,7 @@ export const Hero: React.FC<HeroProps> = ({ onStart, onFeatured, onFreeHook, the
   const [demoIndex, setDemoIndex] = useState(0);
   const activeDemo = DEMO_LINES[demoIndex];
   const isLight = theme === 'light';
+  const isNativeApp = typeof window !== 'undefined' && Boolean((window as any).Capacitor?.isNativePlatform?.());
   const handleHookClick = onFreeHook || onFeatured;
 
   return (
@@ -93,6 +94,15 @@ export const Hero: React.FC<HeroProps> = ({ onStart, onFeatured, onFreeHook, the
             <span>✓ Pratique guidée 1-to-1</span>
             <span>✓ Mode vocal TTS immersif</span>
             <span>✓ Thèmes Classique / Nuit / Futuriste</span>
+            {!isNativeApp && (
+              <a
+                href="/downloads/NovaSkill-Academy.apk"
+                download="NovaSkill-Academy.apk"
+                className="inline-flex items-center gap-1.5 text-emerald-500 hover:underline font-bold"
+              >
+                📱 App Android (.apk)
+              </a>
+            )}
           </div>
         </div>
 

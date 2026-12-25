@@ -15,6 +15,15 @@ dist-ssr
 .env.*
 !.env.example
 
+# Android / Capacitor secrets & build artifacts
+*.jks
+*.keystore
+keystore.properties
+android/local.properties
+android/.gradle/
+android/app/build/
+android/build/
+
 # Editor directories and files
 .vscode/*
 !.vscode/extensions.json
