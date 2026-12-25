@@ -66,7 +66,7 @@ export const Footer: React.FC<FooterProps> = ({ theme, setView }) => {
         <div className={`pt-6 border-t flex flex-col sm:flex-row items-center justify-between gap-3 text-[11px] ${
           isLight ? 'border-slate-200 text-slate-500' : 'border-white/10 text-slate-500'
         }`}>
-          <span>© 2026 NovaSkill Tech Campus. Tous droits réservés.</span>
+          <span>© 2026 NovaSkill Tech Campus — OMRAYANAIR (Horizon Solutions). Tous droits réservés.</span>
           <span>Paiements sécurisés par Stripe · Formation indépendante, non affiliée ni certifiée par Google.</span>
         </div>
       </div>

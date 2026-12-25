@@ -88,7 +88,7 @@ export const InfoPages: React.FC<InfoPageProps> = ({ view, theme, setView, onCle
                 Qui sommes-<span className="nova-gradient-text">nous</span> ?
               </h1>
               <p className={`text-base leading-relaxed ${muted}`}>
-                <strong>NovaSkill Tech Campus</strong> est une académie en ligne dédiée aux compétences numériques pratiques : intelligence artificielle appliquée, développement web, rédaction SEO, growth marketing, data science et Python.
+                <strong>NovaSkill Tech Campus</strong> est une académie en ligne opérée par <strong>OMRAYANAIR</strong> (dépendant de <strong>Horizon Solutions</strong>), dédiée aux compétences numériques pratiques : intelligence artificielle appliquée, développement web, rédaction SEO, growth marketing, data science et Python.
               </p>
             </div>
 
@@ -121,7 +121,8 @@ export const InfoPages: React.FC<InfoPageProps> = ({ view, theme, setView, onCle
 
             <Section title="1. Éditeur du site">
               <div className={`rounded-2xl border p-4 space-y-1 text-sm ${box}`}>
-                <p><strong>Nom / Raison sociale :</strong> [À COMPLÉTER — Ex. NovaSkill Tech / Nom légal]</p>
+                <p><strong>Propriétaire / Exploitant du site :</strong> OMRAYANAIR (dépendant de Horizon Solutions)</p>
+                <p><strong>Entité de rattachement :</strong> Horizon Solutions</p>
                 <p><strong>Statut juridique :</strong> [À COMPLÉTER — Micro-entreprise / SAS / LLC...]</p>
                 <p><strong>Identifiant légal (SIRET / RCS / ICE) :</strong> [À COMPLÉTER]</p>
                 <p><strong>Adresse du siège :</strong> [À COMPLÉTER]</p>
@@ -240,7 +241,7 @@ export const InfoPages: React.FC<InfoPageProps> = ({ view, theme, setView, onCle
 
             <Section title="4. Vos droits RGPD (DSAR)">
               <p>Vous disposez des droits d'accès, de rectification, d'effacement, de limitation, de portabilité et d'opposition, ainsi que du droit d'introduire une réclamation auprès de la <strong>CNIL</strong> (cnil.fr) ou de l'autorité de votre pays.</p>
-              <p>Pour toute demande liée à des données traitées par Stripe ou notre support : <code>[À COMPLÉTER — email DPO / contact]</code>.</p>
+              <p><strong>Responsable du traitement :</strong> OMRAYANAIR (dépendant de Horizon Solutions). Pour toute demande liée à des données traitées par Stripe ou notre support : <code>[À COMPLÉTER — email DPO / contact]</code>.</p>
             </Section>
 
             <Section title="5. Gérer vos données locales (immédiat)">
