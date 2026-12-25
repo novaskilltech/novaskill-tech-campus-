@@ -33,5 +33,11 @@ export enum View {
   AdminDashboard = 'admin-dashboard',
   AdminCourses = 'admin-courses',
   CreateCourse = 'create-course',
-  SubscriptionPage = 'subscription'
+  SubscriptionPage = 'subscription',
+  About = 'about',
+  LegalNotice = 'legal-notice',
+  CGV = 'cgv',
+  CGU = 'cgu',
+  Privacy = 'privacy',
+  Contact = 'contact'
 }

@@ -8,6 +8,8 @@ import { CourseCreator } from './components/CourseCreator';
 import { Checkout } from './components/Checkout';
 import { AdminDashboard } from './components/AdminDashboard';
 import { NovaMascotWidget } from './components/NovaMascotWidget';
+import { Footer } from './components/Footer';
+import { InfoPages } from './components/InfoPages';
 import { View, Course, UserRole, Theme } from './types';
 import { COURSES as DEFAULT_COURSES, MEMBERSHIP_STRIPE_LINKS } from './constants';
 
@@ -115,6 +117,15 @@ const App: React.FC = () => {
     saveCustomCourses(newAllCourses);
     setEditingCourse(null);
     setView(View.AdminCourses);
+  };
+
+  const handleClearLocalData = () => {
+    localStorage.removeItem('novaskill_custom_courses');
+    localStorage.removeItem('novaskill_purchases');
+    localStorage.removeItem('novaskill_unlimited');
+    setAllCourses(DEFAULT_COURSES);
+    setPurchasedCourseIds([]);
+    setIsUnlimited(false);
   };
 
   const handleDeleteCourse = (id: string) => {
@@ -542,6 +553,20 @@ const App: React.FC = () => {
             </div>
           </div>
         );
+      case View.About:
+      case View.LegalNotice:
+      case View.CGV:
+      case View.CGU:
+      case View.Privacy:
+      case View.Contact:
+        return (
+          <InfoPages
+            view={view}
+            theme={theme}
+            setView={setView}
+            onClearLocalData={handleClearLocalData}
+          />
+        );
       default: return null;
     }
   };
@@ -560,6 +585,9 @@ const App: React.FC = () => {
         )}
         {renderContent()}
       </main>
+      {view !== View.Learning && (
+        <Footer theme={theme} setView={setView} />
+      )}
       <NovaMascotWidget
         currentView={view}
         theme={theme}
